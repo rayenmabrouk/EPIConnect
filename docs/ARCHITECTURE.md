@@ -22,8 +22,7 @@ EPIConnect is a community platform for university students. It is a server-rende
 
 ### Project scope
 
-
-This project focuses on the engineering *around and on top of* the application: defining what the platform must do, choosing the architecture and the technologies, and taking the application from a single hand-configured Azure VM to a containerised, secured, monitored AWS deployment with an automated delivery pipeline.
+This project focuses on the engineering *around and on top of* the application: defining what the platform must do, choosing the architecture and the technologies, and taking the application from a single hand-configured Azure VM to a containerised, secured, monitored AWS deployment with an automated delivery pipeline, then operating and explaining that system. The modernisation work is described in sections 4-8.
 
 CloudPulse (Rayen's other project) is the mirror image: an existing open-source application (dpaste) with infrastructure built around it. EPIConnect is the "own product, modernised and secured" story.
 
