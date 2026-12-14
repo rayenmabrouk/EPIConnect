@@ -7,9 +7,17 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # Major versions change behaviour (e.g. django-axes 8 -> 9): upgraded deliberately.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
+    ignore:
+      # Tailwind 4 replaces the JS config used here: a migration, not a bump.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
