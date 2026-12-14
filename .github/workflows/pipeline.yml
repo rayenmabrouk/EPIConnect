@@ -251,8 +251,21 @@ jobs:
         run: docker logs ci-web 2>&1 | tail -100 || true
 
       # ------------------ main branch only: publish to ECR ------------------
-      - name: AWS credentials
+      - name: AWS deployment switch
+        id: switch
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          AWS_DEPLOY: ${{ vars.AWS_DEPLOY }}
+        run: |
+          if [ "$AWS_DEPLOY" = "enabled" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Deploy disabled::Image built, scanned and tested. AWS environment is offline (repository variable AWS_DEPLOY is not 'enabled'), so publish and deploy are skipped."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: AWS credentials
+        if: steps.switch.outputs.enabled == 'true'
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           aws-region: ${{ env.AWS_REGION }}
@@ -262,7 +275,7 @@ jobs:
 
       - name: Infrastructure provisioned?
         id: infra
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.switch.outputs.enabled == 'true'
         run: |
           if aws ssm get-parameter --name /epiconnect/deploy/ecr_repository >/dev/null 2>&1; then
             echo "ready=true" >> "$GITHUB_OUTPUT"

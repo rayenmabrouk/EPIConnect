@@ -71,6 +71,7 @@ Merge to `main`. Nothing else: the pipeline does build -> gates -> ECR -> migrat
 ~$1.7/day while running. After a demo:
 
 - **Destroy everything:** Actions -> *Infrastructure* -> `destroy` (database and uploads are deleted). Recreate later with steps 3-5 above.
+- **Deploy switch:** the CI/CD pipeline only publishes to ECR and deploys when the repository variable `AWS_DEPLOY` is `enabled` (Settings -> Secrets and variables -> Actions -> Variables). Set it to `enabled` after `apply`, and to anything else (or delete it) after `destroy`. While it is off, every test and security gate still runs; only publish and deploy are skipped.
 - **Pause cheaply for a few days:** scale the service to 0 and stop the database (the ALB still costs ~$0.55/day; RDS restarts itself after 7 days):
   ```bash
   aws ecs update-service --cluster epiconnect --service epiconnect-web --desired-count 0
@@ -82,6 +83,7 @@ Merge to `main`. Nothing else: the pipeline does build -> gates -> ECR -> migrat
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Pipeline fails at "AWS credentials" | Lab session expired | Restart the lab, refresh `~/.aws/credentials`, rerun `refresh-github-aws-secrets.ps1`, re-run the job |
+| "Deploy disabled" notice, nothing published | `AWS_DEPLOY` variable not set to `enabled` (expected while the environment is destroyed) | Recreate the infrastructure, refresh the secrets, set `AWS_DEPLOY=enabled`, re-run *CI/CD* |
 | "AWS infrastructure not found ... deploy skipped" | Infrastructure not applied (or destroyed) | Run *Infrastructure* -> `apply`, then re-run *CI/CD* |
 | Migration task fails | Bad migration or DB unreachable | Read the task's log stream `web/web/<task-id>`; service was not changed |
 | Task stops with `ResourceInitializationError` | Cannot pull image / read the secret | Check the task has a public IP, outbound 443 allowed, secret exists |
