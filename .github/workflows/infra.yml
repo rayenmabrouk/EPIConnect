@@ -40,7 +40,8 @@ env:
 
 jobs:
   plan:
-    if: github.event_name == 'pull_request' || inputs.action != 'destroy'
+    # A PR plan needs live AWS credentials: skipped while the environment is offline (AWS_DEPLOY != enabled)
+    if: (github.event_name == 'pull_request' && vars.AWS_DEPLOY == 'enabled') || (github.event_name == 'workflow_dispatch' && inputs.action != 'destroy')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
