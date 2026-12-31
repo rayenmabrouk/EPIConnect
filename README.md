@@ -1,11 +1,11 @@
 # EPIConnect
 
-**A campus community platform, modernised from a single Azure VM to a containerised, security-gated deployment on AWS.**
+**A community platform for the students of EPI Sousse, modernised from a single Azure VM to a containerised, security-gated deployment on AWS.**
 
 [![CI/CD](https://github.com/rayenmabrouk/EPIConnect/actions/workflows/pipeline.yml/badge.svg)](https://github.com/rayenmabrouk/EPIConnect/actions/workflows/pipeline.yml)
 [![CodeQL](https://github.com/rayenmabrouk/EPIConnect/actions/workflows/codeql.yml/badge.svg)](https://github.com/rayenmabrouk/EPIConnect/actions/workflows/codeql.yml)
 
-Students report lost and found items, buy and sell on a marketplace, ask for help on a Q&A wall (anonymously if they want), chat, and earn points and badges for helping each other. Only students whose ID has been verified by an administrator can post.
+Students report lost and found items, buy and sell on a marketplace, ask for help on a Q&A wall (anonymously if they want), chat, follow clubs and take places at their events, and earn points and badges for helping each other. Only students whose ID has been verified by an administrator can post.
 
 Django 6 · PostgreSQL · Docker · AWS ECS Fargate · RDS · S3 · Terraform · GitHub Actions
 
@@ -60,9 +60,9 @@ Deploying to AWS, operations, rollback, cost control and troubleshooting: [docs/
 
 | Path | Contents |
 |---|---|
-| `users/ lostfound/ marketplace/ social/ messaging/ notifications/ wallet/ auditlog/ core/` | Django apps |
+| `users/ lostfound/ marketplace/ social/ messaging/ notifications/ campus/ wallet/ auditlog/ core/` | Django apps |
 | `epiconnect/settings.py` | Environment-driven settings (security headers, CSP, storage, logging) |
-| `templates/`, `static/`, `frontend/` | Templates, JS, Tailwind build config |
+| `templates/`, `static/`, `frontend/` | Templates and components, JS, design tokens and stylesheets ([front end](docs/ARCHITECTURE.md#front-end)) |
 | `Dockerfile`, `docker/`, `compose.yaml` | Container image and local environment |
 | `infra/` | Terraform for the AWS environment |
 | `.github/workflows/` | CI/CD, CodeQL, Infrastructure, Ops |

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Events | EPIConnect{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><h1>Events</h1><p>Competitions, conferences, matches and club meetings on campus.</p></div>
+    {% if can_publish %}<a class="btn btn-primary" href="{% url 'campus:event_create' %}">{% icon "plus" %}Publish an event</a>{% endif %}
+</header>
+<nav class="tabs" aria-label="Filter events">
+    <a class="tab" href="{% querystring show=None page=None %}" aria-current="{% if show != 'going' and show != 'past' %}page{% else %}false{% endif %}">Upcoming</a>
+    {% if user.is_authenticated %}<a class="tab" href="{% querystring show='going' page=None %}" aria-current="{% if show == 'going' %}page{% else %}false{% endif %}">Going</a>{% endif %}
+    <a class="tab" href="{% querystring show='past' page=None %}" aria-current="{% if show == 'past' %}page{% else %}false{% endif %}">Past</a>
+</nav>
+<form class="toolbar" data-autosubmit>
+    {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+    <label class="sr-only" for="kind">Type of event</label>
+    <select class="input select" id="kind" name="kind">
+        <option value="">All types</option>
+        {% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn">Filter</button></noscript>
+    <span class="text-ink-3 num ml-auto">{{ paginator.count }} event{{ paginator.count|pluralize }}</span>
+</form>
+{% if events %}
+<ul class="rows">{% for event in events %}{% include "partials/event_row.html" %}{% endfor %}</ul>
+{% pagination page_obj "events" %}
+{% elif kind %}
+<div class="empty border-t border-line"><h2>No events of this type</h2><p>Look at the other types, or check again later.</p><a class="btn" href="{% querystring kind=None page=None %}">Show all types</a></div>
+{% elif show == 'going' %}
+<div class="empty border-t border-line"><h2>You are not going to anything yet</h2><p>Open an event and take a place. It will be listed here.</p><a class="btn" href="{% url 'campus:events' %}">See upcoming events</a></div>
+{% elif show == 'past' %}
+<div class="empty border-t border-line"><h2>No past events</h2><p>Events move here once they are over.</p></div>
+{% else %}
+<div class="empty border-t border-line"><h2>Nothing is planned yet</h2><p>Club leads and the administration announce events here. Join a club to be notified.</p><a class="btn" href="{% url 'campus:clubs' %}">See the clubs</a></div>
+{% endif %}
+{% endblock %}

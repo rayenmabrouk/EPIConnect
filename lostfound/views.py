@@ -1,7 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from users.mixins import VerifiedStudentMixin
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views import View
@@ -27,7 +27,7 @@ class ItemListView(ListView):
         status = self.request.GET.get('status', '').strip()
 
         if q:
-            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q))
+            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(location__icontains=q))
         if status:
             qs = qs.filter(status=status)
         return qs
@@ -36,6 +36,11 @@ class ItemListView(ListView):
         ctx = super().get_context_data(**kwargs)
         ctx['filter_form'] = ItemFilterForm(self.request.GET)
         ctx['total'] = self.get_queryset().count()
+        counts = dict(Item.objects.order_by().values_list('status').annotate(n=Count('pk')))
+        ctx['status_tabs'] = [
+            {'value': value, 'label': label, 'count': counts.get(value, 0)} for value, label in Item.STATUS_CHOICES
+        ]
+        ctx['all_count'] = sum(counts.values())
         return ctx
 
 
@@ -45,7 +50,7 @@ class ItemDetailView(DetailView):
     context_object_name = 'item'
 
     def get_queryset(self):
-        return Item.objects.select_related('owner', 'finder')
+        return Item.objects.select_related('owner__profile', 'finder__profile')
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -92,7 +97,7 @@ class ItemCreateView(VerifiedStudentMixin, CreateView):
         from wallet.utils import award_points
         award_points(self.request.user, 5, f'Reported a {item_type} item: {item.title}')
 
-        messages.success(self.request, 'Item reported successfully! +5 EPI-points earned.')
+        messages.success(self.request, 'Item reported. You earned 5 points.')
         return redirect(reverse('lostfound:detail', kwargs={'pk': item.pk}))
 
 

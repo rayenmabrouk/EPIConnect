@@ -1,0 +1,12 @@
+{% load ui %}<li class="row">
+    <span class="thumb">{% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% else %}{% icon "tag" "icon-lg" %}{% endif %}</span>
+    <div class="row-main">
+        <a class="row-title row-link" href="{% url 'lostfound:detail' item.pk %}">{{ item.title }}</a>
+        <p class="row-sub">{{ item.location }}, {{ item.date|date:"j M" }}</p>
+    </div>
+    {% if show_description %}<p class="item-desc">{{ item.description }}</p>{% endif %}
+    <div class="item-row-end">
+        <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+        <span class="tag">{{ item|ref }}</span>
+    </div>
+</li>

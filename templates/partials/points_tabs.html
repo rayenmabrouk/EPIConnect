@@ -1,0 +1,5 @@
+<header class="page-head"><h1>Points</h1></header>
+<nav class="tabs mb-6" aria-label="Points">
+    <a class="tab" href="{% url 'wallet:wallet' %}" aria-current="{% if current == 'wallet' %}page{% else %}false{% endif %}">Balance</a>
+    <a class="tab" href="{% url 'wallet:perks' %}" aria-current="{% if current == 'perks' %}page{% else %}false{% endif %}">Perks</a>
+</nav>

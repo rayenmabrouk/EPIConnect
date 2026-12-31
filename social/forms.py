@@ -1,51 +1,28 @@
 from django import forms
-from .models import Post, Comment
 
-TAILWIND_INPUT = (
-    'w-full px-4 py-2 border border-stone-300 rounded-lg '
-    'focus:ring-2 focus:ring-primary-500 focus:border-primary-500 '
-    'dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 '
-    'dark:placeholder-slate-500 bg-stone-50 text-gray-900'
-)
+from core.forms import StyledFormMixin
+
+from .models import Comment, Post
 
 
-class PostForm(forms.ModelForm):
-    is_anonymous = forms.BooleanField(
-        required=False,
-        label='Post anonymously',
-        widget=forms.CheckboxInput(attrs={
-            'class': 'h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500',
-        }),
-    )
-
+class PostForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Post
         fields = ['content', 'is_anonymous']
+        labels = {'content': 'Your question or tip', 'is_anonymous': 'Post anonymously'}
         widgets = {
             'content': forms.Textarea(attrs={
-                'rows': 4,
-                'class': TAILWIND_INPUT,
-                'placeholder': 'Ask for help, share a tip, or start a discussion...',
+                'rows': 8,
+                'placeholder': 'Say which course or topic it is about, and what you have already tried.',
             }),
         }
 
 
-class CommentForm(forms.ModelForm):
-    is_anonymous = forms.BooleanField(
-        required=False,
-        label='Comment anonymously',
-        widget=forms.CheckboxInput(attrs={
-            'class': 'h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500',
-        }),
-    )
-
+class CommentForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Comment
         fields = ['content', 'is_anonymous']
+        labels = {'content': 'Your reply', 'is_anonymous': 'Reply anonymously'}
         widgets = {
-            'content': forms.Textarea(attrs={
-                'rows': 2,
-                'class': TAILWIND_INPUT,
-                'placeholder': 'Write a comment...',
-            }),
+            'content': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Write a reply'}),
         }

@@ -1,123 +1,63 @@
 {% extends "base.html" %}
-{% block title %}Security Dashboard — EPIConnect{% endblock %}
+{% load ui %}
+{% block title %}Security | EPIConnect{% endblock %}
 {% block content %}
-
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Security Dashboard</h1>
-    <p class="text-gray-500 dark:text-slate-400 mt-1">Live audit log and threat monitoring</p>
-</div>
-
-<!-- Stats -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="card p-5">
-        <div class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-2">Logins (24h)</div>
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_logins }}</div>
-        <div class="w-8 h-1 bg-emerald-500 rounded mt-3"></div>
-    </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-2">Failed Attempts (24h)</div>
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">{{ failed_logins }}</div>
-        <div class="w-8 h-1 bg-red-500 rounded mt-3"></div>
-    </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-2">New Users (7d)</div>
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">{{ new_registers }}</div>
-        <div class="w-8 h-1 bg-blue-500 rounded mt-3"></div>
-    </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide mb-2">Locked Accounts</div>
-        <div class="text-3xl font-bold {% if locked_accounts > 0 %}text-red-500{% else %}text-gray-900 dark:text-white{% endif %}">{{ locked_accounts }}</div>
-        <div class="w-8 h-1 bg-amber-500 rounded mt-3"></div>
-    </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-
-    <!-- Recent Audit Logs -->
-    <div class="card-static overflow-hidden">
-        <div class="px-5 py-4 border-b border-stone-200 dark:border-slate-700 flex items-center justify-between">
-            <h2 class="font-semibold text-gray-800 dark:text-slate-200">Recent Activity</h2>
-            <span class="text-xs text-gray-400 dark:text-slate-500">Last 50 events</span>
-        </div>
-        <div class="overflow-y-auto" style="max-height: 400px;">
-            {% for log in recent_logs %}
-            <div class="flex items-start px-5 py-3 border-b border-stone-100 dark:border-slate-700/50 hover:bg-stone-50 dark:hover:bg-slate-700/20">
-                <span class="flex-shrink-0 inline-block w-2 h-2 rounded-full mt-2 mr-3
-                    {% if log.action == 'login' %}bg-emerald-500
-                    {% elif log.action == 'login_failed' %}bg-red-500
-                    {% elif log.action == 'register' %}bg-blue-500
-                    {% elif log.action == 'account_locked' %}bg-amber-500
-                    {% else %}bg-slate-400{% endif %}">
-                </span>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-medium text-gray-800 dark:text-slate-200">
-                            {{ log.user.username|default:"Anonymous" }}
-                        </span>
-                        <span class="text-xs text-gray-400 dark:text-slate-500 flex-shrink-0">
-                            {{ log.timestamp|timesince }} ago
-                        </span>
-                    </div>
-                    <div class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
-                        {{ log.get_action_display }} — {{ log.ip_address }}
-                    </div>
-                    {% if log.details %}
-                    <div class="text-xs text-gray-400 dark:text-slate-500 truncate">{{ log.details }}</div>
-                    {% endif %}
-                </div>
+<header class="page-head"><div><h1>Security</h1><p>Sign-ins, lockouts and content changes recorded by the audit log. The same events reach the structured log stream.</p></div></header>
+<div class="split mb-10">
+    <section aria-labelledby="s-chart">
+        <div class="section-head"><h2 id="s-chart">Sign-ins, last 14 days</h2>
+            <p class="legend"><span class="key-ok">Successful</span><span class="key-failed">Failed</span></p></div>
+        {% if chart.peak %}
+        <div class="chart" role="group" aria-label="Sign-ins per day, highest value {{ chart.peak }}">
+            <span class="chart-peak num">{{ chart.peak }}</span>
+            {% for d in chart.days %}
+            <div class="chart-day" tabindex="0" aria-label="{{ d.day|date:'j F' }}: {{ d.ok }} successful, {{ d.failed }} failed">
+                <div class="chart-bars"><i class="bar-ok" style="height:{{ d.ok_height }}%"></i><i class="bar-failed" style="height:{{ d.failed_height }}%"></i></div>
+                <span class="chart-label num">{{ d.day|date:"j" }}</span>
+                <div class="chart-tip" aria-hidden="true"><strong>{{ d.day|date:"D j M" }}</strong><span class="key-ok">{{ d.ok }} successful</span><span class="key-failed">{{ d.failed }} failed</span></div>
             </div>
-            {% empty %}
-            <div class="p-8 text-center text-gray-400 dark:text-slate-500 text-sm">No activity yet</div>
             {% endfor %}
         </div>
-    </div>
-
-    <!-- Blocked IPs / Access Attempts -->
-    <div class="card-static overflow-hidden">
-        <div class="px-5 py-4 border-b border-stone-200 dark:border-slate-700 flex items-center justify-between">
-            <h2 class="font-semibold text-gray-800 dark:text-slate-200">Suspicious Access Attempts</h2>
-            <span class="text-xs text-gray-400 dark:text-slate-500">Via django-axes</span>
-        </div>
-        <div class="overflow-y-auto" style="max-height: 400px;">
-            {% for attempt in access_attempts %}
-            <div class="flex items-center px-5 py-3 border-b border-stone-100 dark:border-slate-700/50 hover:bg-stone-50 dark:hover:bg-slate-700/20">
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-medium text-gray-800 dark:text-slate-200">
-                            {{ attempt.username|default:"Unknown" }}
-                        </span>
-                        <span class="flex-shrink-0 px-2 py-0.5 text-xs font-bold rounded-full
-                            {% if attempt.failures_since_start >= 5 %}bg-red-500/10 text-red-500
-                            {% else %}bg-amber-500/10 text-amber-500{% endif %}">
-                            {{ attempt.failures_since_start }} fails
-                        </span>
-                    </div>
-                    <div class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
-                        IP: {{ attempt.ip_address }} — {{ attempt.attempt_time|timesince }} ago
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <div class="p-8 text-center text-gray-400 dark:text-slate-500 text-sm">No suspicious attempts detected</div>
-            {% endfor %}
-        </div>
-    </div>
-
+        {% else %}<p class="quiet-empty border-t border-line">No sign-ins in the last 14 days.</p>{% endif %}
+    </section>
+    <dl class="facts" aria-label="Summary">
+        <div><dt>Accounts locked now</dt><dd class="num{% if locked_accounts %} text-danger{% endif %}">{{ locked_accounts }}</dd></div>
+        <div><dt>Failed sign-ins, 24 h</dt><dd class="num">{{ failed_logins }}</dd></div>
+        <div><dt>Successful sign-ins, 24 h</dt><dd class="num">{{ total_logins }}</dd></div>
+        <div><dt>New accounts, 7 days</dt><dd class="num">{{ new_registers }}</dd></div>
+    </dl>
 </div>
 
-<!-- Action Breakdown -->
-{% if actions %}
-<div class="card-static p-6">
-    <h2 class="font-semibold text-gray-800 dark:text-slate-200 mb-4">Action Breakdown (Last 7 Days)</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {% for action, count in actions.items %}
-        <div class="bg-stone-100 dark:bg-slate-700/50 rounded-xl p-3 text-center">
-            <div class="text-xl font-bold text-gray-900 dark:text-white">{{ count }}</div>
-            <div class="text-xs text-gray-500 dark:text-slate-400 mt-0.5 capitalize">{{ action|cut:"_" }}</div>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+<section class="mb-10" aria-labelledby="s-attempts">
+    <h2 id="s-attempts">Repeated failures</h2>
+    <p class="text-ink-3 mb-2">{{ failure_limit }} failures lock an account and address pair for one hour. A successful sign-in clears the count.</p>
+    {% if access_attempts %}
+    <div class="table-scroll"><table class="table">
+        <thead><tr><th>Account</th><th>Address</th><th>Last attempt</th><th class="right">Failures</th><th>State</th></tr></thead>
+        <tbody>{% for a in access_attempts %}<tr><td class="font-medium">{{ a.username|default:"Unknown" }}</td><td class="num">{{ a.ip_address }}</td><td class="whitespace-nowrap">{% ago a.attempt_time %}</td><td class="right num">{{ a.failures_since_start }}</td><td>{% if a.failures_since_start < failure_limit %}<span class="status status-archived">Watching</span>{% elif a.attempt_time >= cooloff_start %}<span class="status status-bad">Locked</span>{% else %}<span class="status status-archived">Lock expired</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="rows"><p class="quiet-empty">No outstanding failed attempts.</p></div>{% endif %}
+</section>
 
+<section aria-labelledby="s-log" id="log">
+    <div class="section-head"><h2 id="s-log">Audit log</h2>{% if week %}<p class="text-ink-3">Most frequent this week: {% for row in week|slice:":3" %}<a class="link" href="?action={{ row.action }}#log">{{ row.label|lower }}</a> ({{ row.n }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}</div>
+    <form class="toolbar !pt-1" data-autosubmit action="#log">
+        <div class="grow">{% icon "search" %}<label class="sr-only" for="log-q">User, address or detail</label><input class="input" type="search" id="log-q" name="q" value="{{ query }}" placeholder="User, address or detail"></div>
+        <label class="sr-only" for="log-action">Event</label>
+        <select class="input select" id="log-action" name="action"><option value="">All events</option>{% for value, label in action_choices %}<option value="{{ value }}"{% if value == action %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn">Filter</button>
+        {% if action or query %}<a class="btn btn-quiet" href="{% url 'auditlog:dashboard' %}#log">Clear</a>{% endif %}
+    </form>
+    <div class="table-scroll"><table class="table">
+        <thead><tr><th>Time ({% now "T" %})</th><th>Event</th><th>User</th><th>Address</th><th>Detail</th></tr></thead>
+        <tbody>{% for log in page_obj %}<tr>
+            <td class="num whitespace-nowrap">{{ log.timestamp|date:"j M H:i:s" }}</td>
+            <td class="whitespace-nowrap">{% if log.action == 'login_failed' or log.action == 'account_locked' %}<span class="status status-bad">{{ log.get_action_display }}</span>{% else %}<span class="font-medium">{{ log.get_action_display }}</span>{% endif %}</td>
+            <td>{% if log.user %}<a class="link" href="{% url 'users:profile' log.user.pk %}">{{ log.user.username }}</a>{% else %}<span class="text-ink-3">None</span>{% endif %}</td>
+            <td class="num">{{ log.ip_address|default:"" }}</td>
+            <td class="text-ink-2 min-w-[220px] [overflow-wrap:anywhere]">{{ log.details }}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="text-ink-3">No events match.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% pagination page_obj "events" %}
+</section>
 {% endblock %}

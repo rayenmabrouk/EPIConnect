@@ -35,3 +35,14 @@ class ListingTests(TestCase):
         response = self.client.get(reverse('marketplace:list'), {'category': 'electronics'})
         self.assertContains(response, 'Laptop')
         self.assertNotContains(response, 'Chair')
+
+    def test_only_seller_can_edit(self):
+        listing = Listing.objects.create(title='t', description='d', price=1, seller=self.seller)
+        url = reverse('marketplace:edit', args=[listing.pk])
+        data = {'title': 'Better title', 'description': 'd', 'price': '2', 'category': 'other'}
+        self.assertRedirects(self.client.post(url, data), reverse('marketplace:detail', args=[listing.pk]))
+        listing.refresh_from_db()
+        self.assertEqual(listing.title, 'Better title')
+        self.client.force_login(make_user('thief'))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, data).status_code, 403)

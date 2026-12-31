@@ -1,24 +1,25 @@
 # EPIConnect - Architecture
 
-Last updated: 2026-09-24
+Last updated: 2026-12-31
 
 ## 1. What EPIConnect is
 
-EPIConnect is a community platform for university students. It is a server-rendered Django 6 application with nine apps:
+EPIConnect is a community platform for university students. It is a server-rendered Django 6 application with ten apps:
 
 | App | What it does |
 |---|---|
-| `users` | Registration with a student ID, login, profiles. An admin verifies each student ID; unverified accounts can browse but not post |
+| `users` | Registration with a student ID, login, profiles. An admin verifies each student ID from a review queue; unverified accounts can browse but not post. Students can add their EPI programme |
 | `lostfound` | Report lost/found items with a photo, a status workflow (lost -> found -> claimed -> archived) and a history timeline |
 | `marketplace` | Buy/sell listings (books, electronics, services...) with search, category filter and price sort |
 | `social` | "Help Wall": posts (optionally anonymous), comments, likes |
+| `campus` | Clubs and their events: membership, places with an optional limit, calendar files, notifications on new, moved and cancelled events. Links to the school's own services and academic calendars |
 | `messaging` | One-to-one chat with image messages (AJAX polling every 3 s) |
 | `notifications` | In-app notifications (messages, comments, likes, item status changes) |
 | `wallet` | Gamification: EPI-points for contributions, badges, a monthly leaderboard, perks redeemable with points |
-| `auditlog` | Security audit trail (logins, failures, lockouts, content changes) and a superuser security dashboard |
-| `core` | Home page, health checks, infrastructure middleware |
+| `auditlog` | Security audit trail (logins, failures, lockouts, content changes) and two superuser pages: a security dashboard (sign-ins, lockouts, filterable log) and live system checks |
+| `core` | Landing page, student home, search, engineering page, template components, health checks, infrastructure middleware |
 
-17 models in PostgreSQL. No separate front-end framework: Django templates, Tailwind CSS and a small amount of vanilla JavaScript.
+21 models in PostgreSQL. No separate front-end framework: Django templates, Tailwind CSS and a small amount of vanilla JavaScript.
 
 ### Project scope
 
@@ -33,7 +34,7 @@ flowchart LR
     browser["Browser<br/>(templates + Tailwind + app.js)"] -->|HTML forms, AJAX| django
     subgraph django["Django 6 (Gunicorn, gthread)"]
         mw["Middleware<br/>health checks, trusted-proxy IP,<br/>security headers, CSP nonce,<br/>WhiteNoise, sessions, CSRF, axes,<br/>rate limiting"]
-        apps["Apps<br/>users, lostfound, marketplace,<br/>social, messaging, notifications,<br/>wallet, auditlog, core"]
+        apps["Apps<br/>users, lostfound, marketplace,<br/>social, messaging, notifications,<br/>campus, wallet, auditlog, core"]
         mw --> apps
     end
     apps --> pg[("PostgreSQL<br/>data, sessions,<br/>rate-limit cache")]
@@ -50,6 +51,17 @@ Request flow inside the container:
 5. Sessions, CSRF, authentication, django-axes (lock after 5 failures), django-ratelimit (per-IP on login/register, per-user on content creation; counters in the database so every worker and every task shares them).
 
 Views are ordinary Django class-based views. Business rules that matter for security live in code, not templates: student verification (`VerifiedStudentMixin`), ownership checks on update/delete, idempotent point awards (`wallet.Transaction.reference`), row-locked perk redemption.
+
+Events and clubs follow the same rules. Administrators create clubs and name a lead; a lead can publish events only for their own club and loses that right if their verification is withdrawn. Taking a place locks the event row, so the last place cannot be given out twice.
+
+### Front end
+
+- **Tokens** (`frontend/css/tokens.css`) hold every colour, radius and shadow for the light and dark themes. The palette follows EPI's own: red, charcoal and white. Red marks actions and the current page only; item states use amber, blue and green, always with a word beside the mark.
+- **Stylesheets** are split into `base`, `shell` (navigation frame), `components` and `pages`, and compiled with Tailwind into one file when the image is built.
+- **Components** are template tags in `core/templatetags/ui.py` (icon, avatar, form field, pagination, relative time) and partials in `templates/partials/`. `core/forms.py` gives every form control its class.
+- **JavaScript** is progressive: menus, forms and search work without it. `app.js` adds confirmation dialogs, toasts and the theme switch, `search.js` the Ctrl+K dialog, `chat.js` live messages.
+- Font (Instrument Sans, OFL) and icons (Lucide, ISC) are self-hosted, so the Content-Security-Policy needs no third-party origin.
+- Dates are stored in UTC and shown in campus time (`Africa/Tunis`).
 
 ## 3. The original deployment (Azure)
 
@@ -197,7 +209,7 @@ Three workflows plus Dependabot:
 
 ```mermaid
 flowchart LR
-    push["push / PR"] --> test["test<br/>ruff, migrations check,<br/>check --deploy,<br/>52 tests on PostgreSQL,<br/>coverage"]
+    push["push / PR"] --> test["test<br/>ruff, migrations check,<br/>check --deploy,<br/>85 tests on PostgreSQL,<br/>coverage"]
     push --> sec["security<br/>gitleaks, Bandit, pip-audit,<br/>npm audit, hadolint,<br/>zizmor, Checkov"]
     push --> tf["terraform<br/>fmt, validate"]
     test & sec & tf --> image["image<br/>build, Trivy gate, SBOM,<br/>run like ECS + checks,<br/>OWASP ZAP baseline"]

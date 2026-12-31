@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}System | EPIConnect{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>System</h1><p>Measured on the server that answered this request, {% now "j F Y, H:i:s T" %}.</p></div><a class="btn" href="{% url 'auditlog:system' %}">{% icon "rotate-ccw" %}Check again</a></header>
+<div class="stack">
+    <section aria-labelledby="y-checks">
+        <h2 id="y-checks" class="mb-2">{% if healthy %}All dependencies are working{% else %}A dependency is failing{% endif %}</h2>
+        <ul class="rows">{% for c in checks %}<li class="row row-static"><div class="row-main"><p class="font-semibold">{{ c.name }}</p><p class="text-ink-3">{{ c.purpose }}</p></div><p class="only-desktop text-ink-2">{{ c.detail }}</p><span class="num w-20 text-right text-ink-3">{{ c.ms }} ms</span><span class="status w-20 {% if c.ok %}status-ok{% else %}status-bad{% endif %}">{% if c.ok %}Working{% else %}Failing{% endif %}</span></li>{% endfor %}</ul>
+    </section>
+    <section aria-labelledby="y-protect">
+        <h2 id="y-protect">Protections in this environment</h2>
+        <p class="text-ink-3 mb-2">Read from the running configuration. Some are off on purpose in local development and in the HTTP-only lab.</p>
+        <ul class="rows">{% for p in protections %}<li class="row row-static"><div class="row-main"><p class="font-semibold">{{ p.name }}</p><p class="text-ink-3">{{ p.detail }}</p></div><span class="status w-20 {% if p.on %}status-ok{% else %}status-archived{% endif %}">{% if p.on %}On{% else %}Off{% endif %}</span></li>{% endfor %}</ul>
+    </section>
+    <div class="split-even">
+        <section aria-labelledby="y-runtime"><h2 id="y-runtime" class="mb-1">Runtime</h2><dl class="facts">{% for label, value in runtime %}<div><dt>{{ label }}</dt><dd class="num">{{ value }}</dd></div>{% endfor %}</dl></section>
+        <section aria-labelledby="y-records"><h2 id="y-records" class="mb-1">Records</h2><dl class="facts">{% for label, value in records %}<div><dt>{{ label }}</dt><dd class="num">{{ value }}</dd></div>{% endfor %}</dl></section>
+    </div>
+</div>
+{% endblock %}

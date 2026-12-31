@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}School services | EPIConnect{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>School services</h1><p>These pages belong to EPI and open on its own sites. Calendars can change during the year, so check them there.</p></div></header>
+<div class="stack">
+    <section aria-labelledby="s-schools">
+        <h2 id="s-schools" class="mb-2">Schools and academic calendars</h2>
+        <ul class="rows">{% for s in schools %}<li class="row">
+            <div class="row-main"><a class="row-title" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a><p class="row-sub">{{ s.about }}</p></div>
+            <a class="btn btn-sm" href="{{ s.calendar }}" target="_blank" rel="noopener">{% icon "calendar" %}Calendar<span class="sr-only"> of {{ s.name }}</span></a>
+        </li>{% endfor %}</ul>
+    </section>
+    <div class="service-groups">
+        {% for group, links in services %}<section aria-labelledby="s-{{ forloop.counter }}">
+            <h2 id="s-{{ forloop.counter }}" class="mb-2">{{ group }}</h2>
+            <ul class="rows">{% for name, about, url in links %}<li class="row"><div class="row-main"><a class="row-title row-link" href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a><p class="row-sub">{{ about }}</p></div><span class="text-ink-3">{% icon "external-link" %}</span></li>{% endfor %}</ul>
+        </section>{% endfor %}
+    </div>
+</div>
+{% endblock %}

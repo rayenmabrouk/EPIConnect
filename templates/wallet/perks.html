@@ -1,66 +1,25 @@
 {% extends "base.html" %}
-
-{% block title %}Campus Perks — EPIConnect{% endblock %}
-
+{% load ui %}
+{% block title %}Perks | EPIConnect{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <div class="flex justify-between items-center mb-8 animate-fade-in">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Campus Perks</h1>
-            <p class="text-gray-600 dark:text-slate-400 mt-1">Redeem your EPI-points for campus rewards</p>
+{% include "partials/points_tabs.html" with current="perks" %}
+<p class="text-ink-2 mb-3">You have <strong class="text-ink num">{{ wallet.balance }} points</strong>. Redeemed perks are collected at the campus desk.</p>
+{% if perks %}
+<ul class="rows">
+    {% for perk in perks %}
+    <li class="row row-static perk">
+        <span class="thumb perk-icon" aria-hidden="true">{{ perk.icon }}</span>
+        <div class="row-main"><h2 class="text-base">{{ perk.title }}</h2><p class="text-ink-2">{{ perk.description }}</p></div>
+        <span class="points perk-cost">{{ perk.cost }} points</span>
+        <div class="perk-action">
+        {% if not perk.available %}<button class="btn" disabled data-unavailable>Out of stock</button>
+        {% elif wallet.balance < perk.cost %}<span class="text-ink-3 num">{% widthratio wallet.balance perk.cost 100 as progress %}<progress max="{{ perk.cost }}" value="{{ wallet.balance }}" aria-label="Progress towards {{ perk.title }}"></progress>{{ progress }}% saved</span>
+        {% else %}<form method="post" action="{% url 'wallet:redeem' perk.pk %}" data-confirm="Redeem {{ perk.title }}?" data-confirm-text="This spends {{ perk.cost }} of your {{ wallet.balance }} points." data-confirm-label="Redeem">{% csrf_token %}<button class="btn btn-primary" type="submit">Redeem</button></form>{% endif %}
         </div>
-        <a href="{% url 'wallet:wallet' %}" class="btn-secondary px-5 py-2.5 text-sm flex items-center">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
-            </svg>
-            My Wallet · {{ wallet.balance }} pts
-        </a>
-    </div>
-
-    {% if perks %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {% for perk in perks %}
-        <div class="card p-6 flex flex-col {% if not perk.available %}opacity-60{% endif %}">
-            <!-- Icon & Title -->
-            <div class="flex items-start justify-between mb-3">
-                <span class="text-4xl leading-none">{{ perk.icon }}</span>
-                {% if not perk.available %}
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-400">Out of stock</span>
-                {% elif wallet.balance >= perk.cost %}
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">Can redeem</span>
-                {% endif %}
-            </div>
-
-            <h3 class="font-semibold text-gray-900 dark:text-slate-100 text-lg mb-1">{{ perk.title }}</h3>
-            <p class="text-sm text-gray-500 dark:text-slate-400 flex-1 mb-4">{{ perk.description }}</p>
-
-            <!-- Cost & Action -->
-            <div class="flex items-center justify-between mt-auto pt-4 border-t border-stone-200 dark:border-slate-700/50">
-                <div>
-                    <span class="text-2xl font-extrabold text-primary-500">{{ perk.cost }}</span>
-                    <span class="text-sm text-gray-400 dark:text-slate-500 ml-1">pts</span>
-                </div>
-                {% if perk.available %}
-                <form method="post" action="{% url 'wallet:redeem' perk.pk %}"
-                      data-confirm="Redeem {{ perk.title }} for {{ perk.cost }} EPI-points?">
-                    {% csrf_token %}
-                    <button type="submit"
-                            {% if wallet.balance < perk.cost %}disabled title="Not enough points"{% endif %}
-                            class="btn-primary px-4 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                        Redeem
-                    </button>
-                </form>
-                {% else %}
-                <button disabled class="btn-secondary px-4 py-2 text-sm opacity-50 cursor-not-allowed">Unavailable</button>
-                {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="text-center py-20">
-        <p class="text-gray-400 dark:text-slate-500">No perks available right now. Check back soon!</p>
-    </div>
-    {% endif %}
-</div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty border-t border-line"><h2>No perks on offer right now</h2><p>Your points do not expire. New perks appear here when the campus desk adds them.</p></div>
+{% endif %}
 {% endblock %}

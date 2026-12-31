@@ -87,3 +87,40 @@ class PublicPagesTests(TestCase):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 302)
                 self.assertIn('/users/login/', response['Location'])
+
+
+class SearchTests(TestCase):
+    def setUp(self):
+        from social.models import Post
+        self.author = make_user('zorro')
+        Post.objects.create(author=self.author, content='A secret worry', is_anonymous=True)
+
+    def groups(self, query):
+        response = self.client.get(reverse('core:search'), {'q': query}, HTTP_ACCEPT='application/json')
+        return {group['label']: group['results'] for group in response.json()['groups']}
+
+    def test_people_are_only_found_by_signed_in_users(self):
+        self.assertEqual(self.groups('zorro'), {})
+        self.client.force_login(make_user('reader'))
+        self.assertIn('People', self.groups('zorro'))
+
+    def test_search_never_reveals_an_anonymous_author(self):
+        self.client.force_login(make_user('reader'))
+        self.assertNotIn('Help Wall', self.groups('zorro'))
+        self.assertEqual(self.groups('secret')['Help Wall'][0]['detail'], 'Anonymous')
+
+    def test_results_page_and_short_query(self):
+        self.assertContains(self.client.get(reverse('core:search'), {'q': 'secret'}), 'A secret worry')
+        self.assertContains(self.client.get(reverse('core:search'), {'q': 'a'}), 'at least two characters')
+
+
+class HomeTests(TestCase):
+    def test_visitors_and_students_get_different_pages(self):
+        self.assertTemplateUsed(self.client.get('/'), 'core/landing.html')
+        self.client.force_login(make_user('alice'))
+        self.assertTemplateUsed(self.client.get('/'), 'core/home.html')
+
+    def test_information_pages_are_public(self):
+        for name in ['core:engineering', 'campus:school', 'campus:events', 'campus:clubs']:
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)

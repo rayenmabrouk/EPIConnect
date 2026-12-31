@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if query %}{{ query }} | {% endif %}Search | EPIConnect{% endblock %}
+{% block page_class %}page page-narrow{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Search</h1></header>
+<form class="flex gap-2 mb-8" role="search">
+    <input class="input" type="search" name="q" value="{{ query }}" maxlength="100" aria-label="Search" placeholder="Items, listings, posts, events{% if user.is_authenticated %} and people{% else %} and clubs{% endif %}">
+    <button class="btn btn-primary">Search</button>
+</form>
+{% if too_short %}
+<p class="text-ink-3">{% if query %}Type at least two characters.{% else %}Search titles, descriptions, places and questions.{% endif %}</p>
+{% elif not total %}
+<div class="empty"><h2>Nothing matches “{{ query }}”</h2><p>Try a shorter word, or a different one for the same thing.</p></div>
+{% else %}
+<div class="stack">
+    {% if results.items %}<section><div class="section-head"><h2>Lost &amp; found</h2></div><ul class="rows">{% for item in results.items %}{% include "partials/item_row.html" %}{% endfor %}</ul></section>{% endif %}
+    {% if results.listings %}<section><div class="section-head"><h2>Marketplace</h2></div><ul class="rows">{% for listing in results.listings %}
+        <li class="row"><span class="thumb">{% if listing.image %}<img src="{{ listing.image.url }}" alt="" loading="lazy">{% else %}{% include "partials/category_icon.html" with category=listing.category %}{% endif %}</span><div class="row-main"><a class="row-title row-link" href="{% url 'marketplace:detail' listing.pk %}">{{ listing.title }}</a><p class="row-sub">{{ listing.get_category_display }}</p></div><span class="points">{{ listing.price|floatformat:"-2" }} TND</span></li>{% endfor %}</ul></section>{% endif %}
+    {% if results.posts %}<section><div class="section-head"><h2>Help Wall</h2></div><ul class="rows">{% for post in results.posts %}
+        <li class="row"><div class="row-main"><a class="row-link post-excerpt" href="{% url 'social:detail' post.pk %}">{{ post.content|truncatechars:140 }}</a><p class="row-sub">{% if post.is_anonymous %}Anonymous{% else %}{{ post.author|display_name }}{% endif %}, {% ago post.created_at %}</p></div></li>{% endfor %}</ul></section>{% endif %}
+    {% if results.events %}<section><div class="section-head"><h2>Events</h2></div><ul class="rows">{% for event in results.events %}{% include "partials/event_row.html" %}{% endfor %}</ul></section>{% endif %}
+    {% if results.clubs %}<section><div class="section-head"><h2>Clubs</h2></div><ul class="rows">{% for club in results.clubs %}
+        <li class="row"><div class="row-main"><a class="row-title row-link" href="{% url 'campus:club' club.pk %}">{{ club.name }}</a><p class="row-sub">{{ club.get_field_display }}</p></div></li>{% endfor %}</ul></section>{% endif %}
+    {% if results.people %}<section><div class="section-head"><h2>People</h2></div><ul class="rows">{% for person in results.people %}
+        <li class="row">{% avatar person %}<div class="row-main"><a class="row-title row-link" href="{% url 'users:profile' person.pk %}">{{ person|display_name }}</a><p class="row-sub">@{{ person.username }}</p></div></li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% load ui %}<div class="field">
+    <label for="{{ field.id_for_label }}">{{ label }}{% if optional %} <span class="field-optional">(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% if hint %}<p class="field-hint" id="{{ field.auto_id }}_helptext">{{ hint }}</p>{% endif %}
+    {% for error in field.errors %}<p class="field-error"{% if forloop.first %} id="{{ field.auto_id }}_error"{% endif %}>{% icon "circle-alert" %}{{ error }}</p>{% endfor %}
+</div>

@@ -1,0 +1,5 @@
+<header class="page-head"><h1>Settings</h1></header>
+<nav class="tabs mb-6" aria-label="Settings">
+    <a class="tab" href="{% url 'users:profile_edit' %}" aria-current="{% if current == 'profile' %}page{% else %}false{% endif %}">Profile</a>
+    <a class="tab" href="{% url 'users:password_change' %}" aria-current="{% if current == 'password' %}page{% else %}false{% endif %}">Password</a>
+</nav>

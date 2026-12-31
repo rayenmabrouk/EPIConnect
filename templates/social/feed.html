@@ -1,124 +1,39 @@
 {% extends "base.html" %}
-
-{% block title %}Help Wall — EPIConnect{% endblock %}
-
+{% load ui %}
+{% block title %}Help Wall | EPIConnect{% endblock %}
+{% block page_class %}page page-narrow{% endblock %}
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <div class="flex justify-between items-center mb-8 animate-fade-in">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Help Wall</h1>
-            <p class="text-gray-600 dark:text-slate-400 mt-1">Ask for help, share tips, discuss anything</p>
-        </div>
-        {% if user.is_authenticated %}
-        <a href="{% url 'social:create' %}" class="btn-primary px-5 py-2.5 flex items-center text-sm">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-            </svg>
-            New Post
-        </a>
-        {% endif %}
-    </div>
-
-    <!-- Posts -->
-    <div class="space-y-4">
-        {% for post in posts %}
-        <div class="card p-5">
-            <!-- Header -->
-            <div class="flex items-center mb-3">
-                {% if post.is_anonymous %}
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-200 dark:bg-slate-700">
-                    <span class="text-gray-500 dark:text-slate-400 font-semibold text-sm">?</span>
-                </div>
-                {% elif post.author.profile.profile_picture %}
-                <img src="{{ post.author.profile.profile_picture.url }}" alt="{{ post.author.username }}" class="w-10 h-10 rounded-xl object-cover shadow-sm">
-                {% else %}
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-primary-500 to-primary-700 shadow-sm">
-                    <span class="text-white font-semibold text-sm">{{ post.author.username.0|upper }}</span>
-                </div>
-                {% endif %}
-                <div class="ml-3">
-                    <div class="font-medium text-gray-900 dark:text-slate-100 text-sm">
-                        {% if post.is_anonymous %}Anonymous{% else %}<a href="{% url 'users:profile' post.author.pk %}" class="hover:text-primary-500 transition-colors">{{ post.author.get_full_name|default:post.author.username }}</a>{% endif %}
-                    </div>
-                    <div class="text-xs text-gray-400 dark:text-slate-500">{{ post.created_at|timesince }} ago</div>
-                </div>
-            </div>
-
-            <!-- Content -->
-            <a href="{% url 'social:detail' post.pk %}" class="block">
-                <p class="text-gray-800 dark:text-slate-300 whitespace-pre-wrap mb-4">{{ post.content|truncatewords:60 }}</p>
-            </a>
-
-            <!-- Actions -->
-            <div class="flex items-center space-x-6 pt-3 border-t border-stone-200 dark:border-slate-700/50">
-                <!-- Like -->
-                {% if user.is_authenticated %}
-                <button type="button" data-action="toggle-like" data-post-id="{{ post.pk }}" class="flex items-center space-x-1.5 text-sm
-                    {% if post.user_liked %}text-red-500{% else %}text-gray-400 dark:text-slate-500 hover:text-red-500{% endif %} transition-colors">
-                    <svg class="w-5 h-5" fill="{% if post.user_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                    </svg>
-                    <span class="like-count">{{ post.likes_count }}</span>
-                </button>
-                {% else %}
-                <span class="flex items-center space-x-1.5 text-sm text-gray-400 dark:text-slate-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                    </svg>
-                    <span>{{ post.likes_count }}</span>
-                </span>
-                {% endif %}
-
-                <!-- Comments -->
-                <a href="{% url 'social:detail' post.pk %}" class="flex items-center space-x-1.5 text-sm text-gray-400 dark:text-slate-500 hover:text-primary-500 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
-                    </svg>
-                    <span>{{ post.comments_count }}</span>
-                </a>
-
-                <!-- Delete (author only) -->
-                {% if user == post.author %}
-                <form method="post" action="{% url 'social:delete' post.pk %}" class="ml-auto" data-confirm="Delete this post?">
-                    {% csrf_token %}
-                    <button type="submit" class="flex items-center space-x-1 text-sm text-gray-400 dark:text-slate-500 hover:text-red-500 transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                    </button>
-                </form>
-                {% endif %}
+<header class="page-head">
+    <div><h1>Help Wall</h1><p>Coursework, campus life, anything you are stuck on. You can ask anonymously.</p></div>
+    <a class="btn btn-primary" href="{% url 'social:create' %}">{% icon "plus" %}Ask for help</a>
+</header>
+<nav class="tabs" aria-label="Filter posts">
+    <a class="tab" href="{% url 'social:feed' %}" aria-current="{% if not show %}page{% else %}false{% endif %}">Latest</a>
+    <a class="tab" href="?show=unanswered" aria-current="{% if show == 'unanswered' %}page{% else %}false{% endif %}">Unanswered</a>
+    {% if user.is_authenticated %}<a class="tab" href="?show=mine" aria-current="{% if show == 'mine' %}page{% else %}false{% endif %}">Yours</a>{% endif %}
+</nav>
+{% if posts %}
+<ul>
+    {% for post in posts %}
+    <li class="post">
+        {% if post.is_anonymous %}{% avatar None %}{% else %}{% avatar post.author %}{% endif %}
+        <div class="min-w-0 flex-1">
+            <p class="post-meta">{% if post.is_anonymous %}<strong>Anonymous</strong>{% else %}<a href="{% url 'users:profile' post.author.pk %}"><strong>{{ post.author|display_name }}</strong></a>{% endif %} {% ago post.created_at %}</p>
+            <a class="post-body row-link" href="{% url 'social:detail' post.pk %}">{{ post.content|truncatewords:60 }}</a>
+            <div class="post-actions">
+                {% include "partials/like_button.html" with liked=post.user_liked %}
+                <span class="like like-static">{% icon "message-square" %}<span class="num">{{ post.comments_count }}</span><span class="sr-only"> replies</span></span>
             </div>
         </div>
-        {% empty %}
-        <div class="text-center py-16">
-            <svg class="w-16 h-16 text-gray-300 dark:text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
-            </svg>
-            <h3 class="text-lg font-medium text-gray-700 dark:text-slate-300">No posts yet</h3>
-            <p class="text-gray-500 dark:text-slate-500 mt-1">Be the first to post on the help wall!</p>
-        </div>
-        {% endfor %}
-    </div>
-
-    <!-- Pagination -->
-    {% if is_paginated %}
-    <div class="flex justify-center mt-8 space-x-2">
-        {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 btn-secondary text-sm">Previous</a>
-        {% endif %}
-        {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-            <span class="px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-medium">{{ num }}</span>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?page={{ num }}" class="px-4 py-2 btn-secondary text-sm">{{ num }}</a>
-            {% endif %}
-        {% endfor %}
-        {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 btn-secondary text-sm">Next</a>
-        {% endif %}
-    </div>
-    {% endif %}
-</div>
+    </li>
+    {% endfor %}
+</ul>
+{% pagination page_obj "posts" %}
+{% elif show == 'unanswered' %}
+<div class="empty"><h2>Every question has a reply</h2><p>Check back later, or look through the latest posts.</p></div>
+{% elif show == 'mine' %}
+<div class="empty"><h2>You have not posted yet</h2><p>Questions you ask, including anonymous ones, are listed here for you only.</p><a class="btn" href="{% url 'social:create' %}">Ask for help</a></div>
+{% else %}
+<div class="empty"><h2>No posts yet</h2><p>Ask the first question. Someone in your year has probably had the same one.</p><a class="btn" href="{% url 'social:create' %}">Ask for help</a></div>
+{% endif %}
 {% endblock %}
-

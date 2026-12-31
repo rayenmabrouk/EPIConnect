@@ -1,0 +1,42 @@
+{% load ui %}<header class="topbar">
+    <button type="button" class="btn btn-quiet btn-icon only-mobile" data-action="open-nav" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">{% icon "menu" "icon-lg" %}</button>
+    <a class="search-trigger" href="{% url 'core:search' %}" data-action="open-search">{% icon "search" %}<span>Search</span><kbd class="kbd only-desktop" data-shortcut>Ctrl K</kbd></a>
+    <div class="topbar-end">
+        {% if user.is_authenticated %}
+        <details class="menu">
+            <summary class="btn" aria-label="Create">{% icon "plus" %}<span class="only-desktop">New</span></summary>
+            <div class="menu-pop">
+                <a class="menu-item" href="{% url 'lostfound:create' %}">{% icon "tag" %}<span>Report an item<small>Something lost or found</small></span></a>
+                <a class="menu-item" href="{% url 'marketplace:create' %}">{% icon "store" %}<span>Sell something<small>A listing with a price</small></span></a>
+                <a class="menu-item" href="{% url 'social:create' %}">{% icon "message-circle-question" %}<span>Ask for help<small>A post on the Help Wall</small></span></a>
+            </div>
+        </details>
+        <details class="menu" data-notifications="{% url 'notifications:dropdown' %}">
+            <summary class="btn btn-quiet btn-icon" aria-label="Notifications{% if unread_notifications_count %}, {{ unread_notifications_count }} unread{% endif %}">{% icon "bell" "icon-lg" %}{% if unread_notifications_count %}<span class="count">{% if unread_notifications_count > 99 %}99{% else %}{{ unread_notifications_count }}{% endif %}</span>{% endif %}</summary>
+            <div class="menu-pop menu-wide">
+                <div class="panel-head"><h2>Notifications</h2><a class="link" href="{% url 'notifications:list' %}">See all</a></div>
+                <div class="menu-list" id="notification-list"><p class="palette-message">Loading</p></div>
+            </div>
+        </details>
+        <template id="notification-template"><a class="notif">{% icon "bell" %}<div><p></p><time></time></div></a></template>
+        <details class="menu">
+            <summary class="flex rounded-full ml-1" aria-label="Account menu for {{ user|display_name }}">{% avatar user %}</summary>
+            <div class="menu-pop">
+                <div class="px-2.5 py-2">
+                    <p class="font-semibold">{{ user|display_name }}</p>
+                    <p class="text-sm text-ink-3 truncate">{{ user.email }}</p>
+                </div>
+                <div class="menu-sep"></div>
+                <a class="menu-item" href="{% url 'users:profile' user.pk %}">{% icon "user" %}Your profile</a>
+                <a class="menu-item" href="{% url 'users:profile_edit' %}">{% icon "settings" %}Settings</a>
+                <button type="button" class="menu-item" data-action="toggle-theme">{% icon "moon" %}Switch theme</button>
+                <div class="menu-sep"></div>
+                <form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button type="submit" class="menu-item">{% icon "log-out" %}Sign out</button></form>
+            </div>
+        </details>
+        {% else %}
+        {% include "partials/theme_button.html" %}
+        <a class="btn btn-primary" href="{% url 'users:login' %}">Sign in</a>
+        {% endif %}
+    </div>
+</header>

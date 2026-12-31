@@ -12,6 +12,11 @@ def get_client_ip(request):
     return request.META.get('REMOTE_ADDR') or None
 
 
+def _one_line(value):
+    """User text must not be able to start a new line in the log stream."""
+    return value.replace('\r', ' ').replace('\n', ' ') if value else None
+
+
 def record(request, action, user=None, details=''):
     """Persist an audit event and mirror it to the structured log stream.
 
@@ -33,8 +38,8 @@ def record(request, action, user=None, details=''):
             'event': 'audit',
             'action': action,
             'user_id': user.pk if user else None,
-            'client_ip': ip,
-            'details': details,
+            'client_ip': _one_line(ip),
+            'details': _one_line(details),
         },
     )
     return entry
