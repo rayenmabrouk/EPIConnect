@@ -47,7 +47,7 @@ button.like:hover { background: var(--hover); color: var(--ink); }
 .like[aria-pressed='true'] .icon { fill: currentColor; }
 
 /* Messages: conversation list and thread side by side */
-.chat-layout { flex: 1; display: grid; grid-template-columns: 320px minmax(0, 1fr); height: calc(100dvh - var(--topbar)); min-height: 0; }
+.chat-layout { flex: none; display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100dvh - var(--topbar)); min-height: 0; }
 .chat-layout:focus { outline: none; }
 .convs { border-right: 1px solid var(--line); overflow-y: auto; }
 .convs-head { padding: 18px 20px 10px; }
