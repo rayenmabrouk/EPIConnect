@@ -162,12 +162,18 @@ class SearchTests(TestCase):
 
 
 class HomeTests(TestCase):
+    def test_public_pages_do_not_link_to_the_source_code(self):
+        for url in ['/', reverse('users:login'), reverse('campus:school')]:
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), 'github.com')
+        self.assertEqual(self.client.get('/engineering/').status_code, 404)
+
     def test_visitors_and_students_get_different_pages(self):
         self.assertTemplateUsed(self.client.get('/'), 'core/landing.html')
         self.client.force_login(make_user('alice'))
         self.assertTemplateUsed(self.client.get('/'), 'core/home.html')
 
     def test_information_pages_are_public(self):
-        for name in ['core:engineering', 'campus:school', 'campus:events', 'campus:clubs']:
+        for name in ['campus:school', 'campus:events', 'campus:clubs']:
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)

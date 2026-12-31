@@ -8,10 +8,8 @@ from django.utils.formats import date_format
 from django.utils.text import Truncator
 from django.utils.timezone import localtime
 from django.views import View
-from django.views.generic import TemplateView
 from django_ratelimit.decorators import ratelimit
 
-from . import engineering
 from .search import MIN_LENGTH, search
 
 
@@ -105,18 +103,3 @@ class SearchView(View):
                 for u in results['people']]),
         ]
         return [{'label': label, 'results': rows} for label, rows in groups if rows]
-
-
-class EngineeringView(TemplateView):
-    """How the platform is built and shipped (facts from docs/ARCHITECTURE.md)."""
-
-    template_name = 'core/engineering.html'
-    extra_context = {
-        'stages': engineering.PIPELINE,
-        'controls': engineering.CONTROLS,
-        'findings': engineering.FINDINGS,
-        'decisions': engineering.DECISIONS,
-        'costs': engineering.COSTS,
-        'alarms': engineering.ALARMS,
-        'repository': engineering.REPOSITORY,
-    }

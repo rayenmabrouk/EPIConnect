@@ -112,7 +112,7 @@
     .tabbar .count { position: absolute; top: 5px; left: calc(50% + 5px); min-width: 17px; height: 17px; padding: 0 4px; }
 }
 
-/* Public frame: landing, sign-in, engineering, errors */
+/* Public frame: landing, sign-in, errors */
 .public { min-height: 100dvh; display: flex; flex-direction: column; background: var(--surface); }
 .public-bar { display: flex; align-items: center; gap: 24px; width: 100%; max-width: 1176px; margin: 0 auto; padding: 0 28px; height: 68px; }
 .public-links { display: flex; gap: 20px; margin-left: 12px; }
