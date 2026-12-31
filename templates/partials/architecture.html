@@ -1,0 +1,23 @@
+<svg viewBox="0 0 960 400" class="arch" role="img" aria-labelledby="arch-t arch-d">
+    <title id="arch-t">AWS architecture</title>
+    <desc id="arch-d">The browser reaches a public load balancer, which forwards to a Fargate task in the public subnets. The task talks to PostgreSQL in private subnets, and to S3, ECR, Secrets Manager and CloudWatch outside the network. The browser downloads photos directly from S3 with links that expire.</desc>
+    <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="var(--ink-3)"/></marker></defs>
+    <rect class="zone" x="214" y="14" width="730" height="214" rx="10"/>
+    <text class="zone-t" x="230" y="37">VPC, two availability zones</text>
+    <rect class="subnet" x="230" y="50" width="446" height="162" rx="6"/><text class="zone-t" x="244" y="72">Public subnets</text>
+    <rect class="subnet private" x="692" y="50" width="236" height="162" rx="6"/><text class="zone-t" x="706" y="72">Private subnets, no internet route</text>
+    <g class="wire">
+        <path d="M156 130H246"/><path d="M406 130H494"/><path d="M654 130H726"/>
+        <path class="plain" d="M576 164V262"/><path d="M576 262H293V304"/><path d="M468 262V304"/><path d="M643 262V304"/><path d="M576 262H818V304"/>
+        <path class="dash" d="M84 164V336H214"/>
+    </g>
+    <g class="wire-t"><text x="186" y="121" text-anchor="middle">HTTP</text><text x="450" y="121" text-anchor="middle">8000</text><text x="709" y="121" text-anchor="middle">TLS</text><text x="149" y="356" text-anchor="middle">Expiring links</text></g>
+    <g class="node"><rect x="12" y="96" width="144" height="68" rx="6"/><text x="84" y="126">Browser</text><text class="sub" x="84" y="146">Student</text></g>
+    <g class="node"><rect x="250" y="96" width="156" height="68" rx="6"/><text x="328" y="126">Load balancer</text><text class="sub" x="328" y="146">Only public entry</text></g>
+    <g class="node main"><rect x="498" y="96" width="156" height="68" rx="6"/><text x="576" y="126">Fargate task</text><text class="sub" x="576" y="146">Django, Gunicorn</text></g>
+    <g class="node"><rect x="730" y="96" width="160" height="68" rx="6"/><text x="810" y="126">RDS PostgreSQL 17</text><text class="sub" x="810" y="146">Encrypted</text></g>
+    <g class="node"><rect x="218" y="308" width="150" height="68" rx="6"/><text x="293" y="338">S3</text><text class="sub" x="293" y="358">Private uploads</text></g>
+    <g class="node"><rect x="393" y="308" width="150" height="68" rx="6"/><text x="468" y="338">ECR</text><text class="sub" x="468" y="358">Image per commit</text></g>
+    <g class="node"><rect x="568" y="308" width="150" height="68" rx="6"/><text x="643" y="338">Secrets Manager</text><text class="sub" x="643" y="358">Injected at start</text></g>
+    <g class="node"><rect x="743" y="308" width="150" height="68" rx="6"/><text x="818" y="338">CloudWatch</text><text class="sub" x="818" y="358">Logs and alarms</text></g>
+</svg>

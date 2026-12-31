@@ -1,0 +1,1 @@
+{% load ui %}<span class="avatar avatar-{{ size }}{% if anonymous %} avatar-anon{% endif %}" aria-hidden="true">{% if picture %}<img src="{{ picture.url }}" alt="" loading="lazy">{% elif anonymous %}{% icon "eye-off" %}{% else %}{{ initials }}{% endif %}</span>

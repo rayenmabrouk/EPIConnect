@@ -1,47 +1,47 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Max
+from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
-from django.views.generic import ListView
 
 from django.utils.decorators import method_decorator
 from django_ratelimit.decorators import ratelimit
 
 from .forms import MessageForm
-from .models import Conversation
+from .models import Conversation, Message
 from users.models import User
 
 
-class InboxView(LoginRequiredMixin, ListView):
-    template_name = 'messaging/conversation_list.html'
-    context_object_name = 'conversations'
-
-    def get_queryset(self):
-        return (
-            Conversation.objects
-            .filter(participants=self.request.user)
-            .annotate(last_msg_time=Max('messages__timestamp'))
-            .order_by('-last_msg_time')
-            .prefetch_related('participants', 'messages')
+def conversation_list(user):
+    """Conversations of ``user`` with the other participant, last message and unread count."""
+    latest = Message.objects.filter(conversation=OuterRef('pk')).order_by('-timestamp')
+    conversations = (
+        Conversation.objects
+        .filter(participants=user)
+        .annotate(
+            last_msg_time=Subquery(latest.values('timestamp')[:1]),
+            last_msg_content=Subquery(latest.values('content')[:1]),
+            last_msg_sender=Subquery(latest.values('sender_id')[:1]),
+            unread_count=Count(
+                'messages', distinct=True,
+                filter=Q(messages__is_read=False) & ~Q(messages__sender=user),
+            ),
         )
+        .order_by(F('last_msg_time').desc(nulls_last=True))
+        .prefetch_related('participants__profile')
+    )
+    return [
+        {
+            'conversation': conversation,
+            'other_user': next((p for p in conversation.participants.all() if p.pk != user.pk), None),
+        }
+        for conversation in conversations
+    ]
 
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        user = self.request.user
-        conv_data = []
-        for conv in ctx['conversations']:
-            other = conv.participants.exclude(pk=user.pk).first()
-            last_msg = conv.last_message
-            unread = conv.messages.filter(is_read=False).exclude(sender=user).count()
-            conv_data.append({
-                'conversation': conv,
-                'other_user': other,
-                'last_message': last_msg,
-                'unread_count': unread,
-            })
-        ctx['conv_data'] = conv_data
-        return ctx
+
+class InboxView(LoginRequiredMixin, View):
+    def get(self, request):
+        return render(request, 'messaging/conversation_list.html', {'conv_data': conversation_list(request.user)})
 
 
 class ConversationDetailView(LoginRequiredMixin, View):
@@ -59,11 +59,11 @@ class ConversationDetailView(LoginRequiredMixin, View):
         messages_qs = conversation.messages.select_related('sender').order_by('timestamp')
         other_user = conversation.participants.exclude(pk=request.user.pk).first()
 
-        from django.shortcuts import render
         return render(request, 'messaging/conversation_detail.html', {
             'conversation': conversation,
             'chat_messages': messages_qs,
             'other_user': other_user,
+            'conv_data': conversation_list(request.user),
         })
 
 
@@ -134,6 +134,7 @@ class SendMessageView(LoginRequiredMixin, View):
             'sender': msg.sender.username,
             'sender_id': msg.sender.pk,
             'timestamp': msg.timestamp.strftime('%b %d, %H:%M'),
+            'sent_at': msg.timestamp.isoformat(),
             'is_mine': True,
         })
 
@@ -173,6 +174,7 @@ class FetchMessagesView(LoginRequiredMixin, View):
                 'sender': msg.sender.username,
                 'sender_id': msg.sender.pk,
                 'timestamp': msg.timestamp.strftime('%b %d, %H:%M'),
+                'sent_at': msg.timestamp.isoformat(),
                 'is_mine': msg.sender == request.user,
             })
 

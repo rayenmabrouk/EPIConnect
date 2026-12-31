@@ -1,0 +1,20 @@
+{% load ui %}<dialog class="palette" id="search-dialog" aria-label="Search">
+    <form class="palette-input" action="{% url 'core:search' %}" role="search">
+        {% icon "search" %}
+        <input type="search" name="q" autocomplete="off" spellcheck="false" maxlength="100"
+               placeholder="Search items, listings{% if user.is_authenticated %}, posts and people{% else %} and posts{% endif %}"
+               aria-label="Search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+        <button type="button" class="kbd" data-action="close-dialog" aria-label="Close search">Esc</button>
+    </form>
+    <div class="palette-results" id="search-results" role="listbox" aria-label="Search results"></div>
+</dialog>
+<dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="confirm-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+    </div>
+    <div class="confirm-actions">
+        <button type="button" class="btn" data-action="close-dialog">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirm-accept">Confirm</button>
+    </div>
+</dialog>

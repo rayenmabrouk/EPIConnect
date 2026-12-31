@@ -1,0 +1,42 @@
+{% extends "layouts/public.html" %}
+{% load ui %}
+{% block title %}How EPIConnect is built{% endblock %}
+{% block description %}Architecture, delivery pipeline and security of EPIConnect: Django on AWS Fargate, delivered through GitHub Actions and Terraform.{% endblock %}
+{% block content %}
+<div class="wrap eng">
+    <header class="eng-head">
+        <h1>From one hand-configured server to a delivery pipeline</h1>
+        <p>EPIConnect used to run on a single virtual machine, and its main branch did not start. It is now an immutable container on AWS Fargate, described in Terraform and shipped only after it has been tested, scanned and attacked.</p>
+        <div class="flex flex-wrap gap-2"><a class="btn btn-lg" href="{{ repository }}" rel="noopener">{% icon "git-branch" %}Source code</a><a class="btn btn-lg btn-quiet" href="{{ repository }}/blob/main/docs/ARCHITECTURE.md" rel="noopener">Full architecture document</a></div>
+    </header>
+    <div class="notice notice-tag mb-12">{% icon "info" %}<p><strong>The AWS environment is switched off between demos.</strong> It was deployed and checked end to end on 24 September 2026, then destroyed to save lab credit. One workflow recreates it in about 15 minutes.</p></div>
+
+    <section aria-labelledby="e-arch">
+        <h2 id="e-arch">Architecture</h2>
+        <div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram">{% include "partials/architecture.html" %}</div>
+        <dl class="controls">{% for name, text in controls %}<div><dt>{{ name }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl>
+    </section>
+
+    <section aria-labelledby="e-pipe">
+        <h2 id="e-pipe">What a commit goes through</h2>
+        <p class="eng-lead">Tests and scans run side by side, and nothing is built until both pass. The image that was tested is the image that ships.</p>
+        <ol class="pipeline">{% for name, text, tools in stages %}<li><h3>{{ name }}</h3><p>{{ text }}</p>{% if tools %}<p class="pipeline-tools">{{ tools|join:", " }}</p>{% endif %}</li>{% endfor %}</ol>
+    </section>
+
+    <section aria-labelledby="e-find">
+        <h2 id="e-find">Flaws found in the audit, and what stops them now</h2>
+        <p class="eng-lead">Each fix below is enforced in the code.</p>
+        <div class="table-scroll"><table class="table"><thead><tr><th>Attack</th><th>What it allowed</th><th>Now</th></tr></thead><tbody>{% for attack, impact, fix in findings %}<tr><td class="font-semibold min-w-[200px]">{{ attack }}</td><td class="text-ink-2 min-w-[200px]">{{ impact }}</td><td class="min-w-[200px]">{{ fix }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+
+    <section aria-labelledby="e-dec">
+        <h2 id="e-dec">Decisions and trade-offs</h2>
+        <div class="table-scroll"><table class="table"><thead><tr><th>Chosen</th><th>Instead of</th><th>Because</th></tr></thead><tbody>{% for chosen, instead, why in decisions %}<tr><td class="font-semibold min-w-[160px]">{{ chosen }}</td><td class="text-ink-2 min-w-[150px]">{{ instead }}</td><td class="min-w-[260px]">{{ why }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+
+    <div class="split-even">
+        <section aria-labelledby="e-alarm"><h2 id="e-alarm" class="mb-1">Alarms</h2><dl class="facts">{% for name, rule in alarms %}<div><dt class="!text-ink">{{ name }}</dt><dd class="!font-normal text-ink-2">{{ rule }}</dd></div>{% endfor %}</dl></section>
+        <section aria-labelledby="e-cost"><h2 id="e-cost" class="mb-1">Monthly cost if left running</h2><dl class="facts">{% for name, usd in costs %}<div><dt class="!text-ink">{{ name }}</dt><dd class="num !font-normal text-ink-2">${{ usd }}</dd></div>{% endfor %}<div><dt class="!text-ink font-semibold">Total, about</dt><dd class="num">$52</dd></div></dl></section>
+    </div>
+</div>
+{% endblock %}

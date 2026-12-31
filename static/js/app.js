@@ -1,121 +1,193 @@
 /*
- * EPIConnect front-end behaviour.
+ * EPIConnect front-end behaviour shared by every page.
  *
- * Inline event handlers (onclick="...", onsubmit="...") were moved here so the
- * Content-Security-Policy can forbid inline script (only nonce-tagged <script>
- * blocks run). Elements declare behaviour with data-* attributes instead.
+ * The Content-Security-Policy forbids inline handlers, so elements declare
+ * what they do with data-* attributes. Everything here is an enhancement:
+ * navigation, forms and menus work without it.
  */
 (function () {
     'use strict';
 
-    function csrfToken() {
-        var meta = document.querySelector('meta[name="csrf-token"]');
-        return meta ? meta.getAttribute('content') : '';
+    var root = document.documentElement;
+    var csrf = document.querySelector('meta[name="csrf-token"]').content;
+
+    function toast(text) {
+        var node = document.getElementById('toast-template').content.cloneNode(true);
+        node.querySelector('p').textContent = text;
+        document.getElementById('toasts').appendChild(node);
     }
 
-    function escapeHtml(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    // <form data-confirm="Delete this?"> asks before submitting
-    document.addEventListener('submit', function (e) {
-        var form = e.target;
-        if (form.matches && form.matches('form[data-confirm]')) {
-            if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
-        }
-    }, true);
-
-    document.addEventListener('click', function (e) {
-        var el = e.target.closest('[data-action]');
-        if (!el) return;
-        var action = el.getAttribute('data-action');
-
-        if (action === 'toggle-dark') {
-            document.documentElement.classList.toggle('dark');
-            try {
-                localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
-            } catch (err) { /* storage unavailable */ }
-        } else if (action === 'toggle-menu') {
-            var menu = document.getElementById('mobile-menu');
-            if (menu) menu.classList.toggle('open');
-        } else if (action === 'submit-with-confirm') {
-            var target = document.getElementById(el.getAttribute('data-form'));
-            if (target && window.confirm(el.getAttribute('data-confirm'))) target.submit();
-        } else if (action === 'toggle-like') {
-            toggleLike(el);
-        }
+    // Confirmations leave on their own; errors stay until they are dismissed.
+    document.querySelectorAll('.toast-success, .toast-info').forEach(function (el) {
+        setTimeout(function () { el.remove(); }, 6000);
     });
 
+    // --- Navigation drawer (small screens) ---------------------------------
+    var opener = document.querySelector('[data-action="open-nav"]');
+    function setNav(open) {
+        if (!opener || root.classList.contains('nav-open') === open) return;
+        root.classList.toggle('nav-open', open);
+        opener.setAttribute('aria-expanded', String(open));
+        if (open) document.querySelector('#sidebar [data-action="close-nav"]').focus();
+        else opener.focus();
+    }
+
+    // --- Confirmation dialog -----------------------------------------------
+    // <form data-confirm="Title" data-confirm-text="Consequence" data-confirm-label="Delete">
+    var confirmDialog = document.getElementById('confirm-dialog');
+    var accept = document.getElementById('confirm-accept');
+    var pendingForm = null;
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.matches('form[data-confirm]') || form.dataset.confirmed) return;
+        e.preventDefault();
+        pendingForm = form;
+        document.getElementById('confirm-title').textContent = form.dataset.confirm;
+        document.getElementById('confirm-text').textContent = form.dataset.confirmText || '';
+        accept.textContent = form.dataset.confirmLabel || 'Confirm';
+        accept.previousElementSibling.textContent = form.dataset.confirmDismiss || 'Cancel';
+        accept.classList.toggle('btn-danger', form.hasAttribute('data-danger'));
+        accept.classList.toggle('btn-primary', !form.hasAttribute('data-danger'));
+        confirmDialog.showModal();
+    });
+    accept.addEventListener('click', function () {
+        if (!pendingForm) return;
+        pendingForm.dataset.confirmed = 'true';
+        accept.disabled = true;
+        pendingForm.requestSubmit();
+    });
+
+    // A slow connection must not turn a double click into two posts.
+    document.addEventListener('submit', function (e) {
+        if (e.defaultPrevented || e.target.method !== 'post') return;
+        var form = e.target;
+        setTimeout(function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; });
+        }, 0);
+    });
+    // Restore them when the browser brings the page back from its cache.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        document.querySelectorAll('form button[type="submit"]:disabled').forEach(function (b) {
+            if (!b.hasAttribute('data-unavailable')) b.disabled = false;
+        });
+        document.querySelectorAll('form[data-confirmed]').forEach(function (f) { delete f.dataset.confirmed; });
+        accept.disabled = false;
+        if (confirmDialog.open) confirmDialog.close();
+    });
+
+    // --- Actions ------------------------------------------------------------
+    var actions = {
+        'toggle-theme': function () {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { localStorage.setItem('theme', next); } catch (err) { /* storage unavailable */ }
+        },
+        'open-nav': function () { setNav(true); },
+        'close-nav': function () { setNav(false); },
+        'close-dialog': function (el) { el.closest('dialog').close(); },
+        'dismiss-toast': function (el) { el.closest('[data-toast]').remove(); },
+        'toggle-like': toggleLike,
+    };
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (el && actions[el.dataset.action]) actions[el.dataset.action](el, e);
+        // Click on the backdrop closes a dialog
+        if (e.target.matches('dialog')) e.target.close();
+        document.querySelectorAll('details.menu[open]').forEach(function (menu) {
+            if (!menu.contains(e.target)) menu.open = false;
+        });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        setNav(false);
+        document.querySelectorAll('details.menu[open]').forEach(function (menu) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+        });
+    });
+
+    // Selects that filter a list apply immediately
+    document.querySelectorAll('form[data-autosubmit] select').forEach(function (select) {
+        select.addEventListener('change', function () { select.form.requestSubmit(); });
+    });
+
+    // --- Likes ----------------------------------------------------------------
     function toggleLike(btn) {
-        var postId = btn.getAttribute('data-post-id');
-        fetch('/social/' + encodeURIComponent(postId) + '/like/', {
-            method: 'POST',
-            headers: { 'X-CSRFToken': csrfToken() },
-            credentials: 'same-origin',
+        if (btn.disabled) return;
+        btn.disabled = true;
+        fetch(btn.dataset.url, {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'X-CSRFToken': csrf, 'Accept': 'application/json' },
         })
             .then(function (res) { return res.json(); })
             .then(function (data) {
-                if (data.error) { window.alert(data.error); return; }
-                var svg = btn.querySelector('svg');
-                var count = btn.querySelector('.like-count');
-                if (count) count.textContent = data.count;
-                if (data.liked) {
-                    btn.classList.remove('text-gray-400', 'dark:text-slate-500');
-                    btn.classList.add('text-red-500');
-                    if (svg) svg.setAttribute('fill', 'currentColor');
-                } else {
-                    btn.classList.remove('text-red-500');
-                    btn.classList.add('text-gray-400', 'dark:text-slate-500');
-                    if (svg) svg.setAttribute('fill', 'none');
-                }
-            });
+                if (data.error) { toast(data.error); return; }
+                btn.setAttribute('aria-pressed', String(data.liked));
+                btn.querySelector('[data-like-count]').textContent = data.count;
+            })
+            .catch(function () { toast('The like was not saved. Check your connection and try again.'); })
+            .finally(function () { btn.disabled = false; });
     }
 
-    // Navbar notification dropdown (authenticated users only)
-    var notifList = document.getElementById('notification-list');
-    if (notifList) {
-        var icons = {
-            message: { bg: 'bg-blue-500/10', color: 'text-blue-500', path: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
-            comment: { bg: 'bg-emerald-500/10', color: 'text-emerald-500', path: 'M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z' },
-            like: { bg: 'bg-pink-500/10', color: 'text-pink-500', path: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z' },
-            alert: { bg: 'bg-amber-500/10', color: 'text-amber-500', path: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+    // --- Notifications menu ---------------------------------------------------
+    var menu = document.querySelector('[data-notifications]');
+    if (menu) {
+        var icons = { message: 'messages-square', comment: 'message-square', like: 'heart', alert: 'info' };
+        var list = document.getElementById('notification-list');
+        var template = document.getElementById('notification-template');
+        var note = function (text) {
+            var p = document.createElement('p');
+            p.className = 'palette-message';
+            p.textContent = text;
+            list.replaceChildren(p);
         };
-
-        var loadNotifications = function () {
-            fetch('/notifications/dropdown/', { credentials: 'same-origin' })
-                .then(function (r) { return r.json(); })
+        menu.addEventListener('toggle', function () {
+            if (!menu.open) return;
+            fetch(menu.dataset.notifications, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
                 .then(function (data) {
-                    if (!data.notifications || !data.notifications.length) {
-                        notifList.innerHTML = '<p class="p-6 text-gray-400 dark:text-slate-500 text-sm text-center">All caught up!</p>';
-                        return;
-                    }
-                    var html = '';
-                    data.notifications.forEach(function (n) {
-                        var t = icons[n.type] || icons.alert;
-                        var fill = n.type === 'like' ? 'currentColor' : 'none';
-                        // n.content contains user-supplied text (e.g. item titles): always escaped.
-                        html += '<a href="' + escapeHtml(n.link) + '" class="flex items-center p-3.5 hover:bg-stone-100 dark:hover:bg-slate-700/50 ' + (!n.is_read ? 'bg-primary-50/50 dark:bg-primary-500/5' : '') + '">' +
-                            '<div class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ' + t.bg + '"><svg class="w-4.5 h-4.5 ' + t.color + '" fill="' + fill + '" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' + t.path + '"></path></svg></div>' +
-                            '<div class="ml-3 flex-1 min-w-0"><p class="text-sm ' + (!n.is_read ? 'text-gray-900 dark:text-slate-100 font-medium' : 'text-gray-500 dark:text-slate-400') + ' truncate">' + escapeHtml(n.content) + '</p><p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">' + escapeHtml(n.time) + '</p></div>' +
-                            (!n.is_read ? '<div class="w-2 h-2 bg-primary-500 rounded-full flex-shrink-0 ml-2"></div>' : '') +
-                            '</a>';
-                    });
-                    notifList.innerHTML = html;
+                    if (!data.notifications.length) { note('Nothing yet. Replies, messages and item updates appear here.'); return; }
+                    // textContent only: notifications contain user-written titles
+                    list.replaceChildren.apply(list, data.notifications.map(function (n) {
+                        var row = template.content.cloneNode(true).firstElementChild;
+                        row.href = n.link;
+                        row.classList.toggle('is-unread', !n.is_read);
+                        row.querySelector('p').textContent = n.content;
+                        row.querySelector('time').textContent = n.time;
+                        var use = row.querySelector('use');
+                        use.setAttribute('href', use.getAttribute('href').split('#')[0] + '#' + (icons[n.type] || 'info'));
+                        return row;
+                    }));
                 })
-                .catch(function () {
-                    notifList.innerHTML = '<p class="p-4 text-gray-400 text-sm text-center">Could not load</p>';
-                });
-        };
-
-        var dropdown = notifList.closest('.dropdown');
-        if (dropdown) {
-            var loaded = false;
-            dropdown.addEventListener('mouseenter', function () {
-                if (!loaded) { loadNotifications(); loaded = true; }
-            });
-            setInterval(function () { loaded = false; }, 30000);
-        }
+                .catch(function () { note('Notifications could not be loaded. Try again in a moment.'); });
+        });
     }
+
+    // --- Image fields: preview before uploading -------------------------------
+    document.querySelectorAll('[data-preview-for]').forEach(function (img) {
+        var input = document.getElementById(img.dataset.previewFor);
+        var original = img.getAttribute('src');
+        input.addEventListener('change', function () {
+            var file = input.files[0];
+            if (file) img.src = URL.createObjectURL(file);
+            else if (original) img.src = original;
+            img.hidden = !file && !original;
+        });
+    });
+
+    // --- Local times ------------------------------------------------------------
+    // The server renders campus time; show the reader's own time zone on hover and in chat.
+    document.querySelectorAll('time[datetime]').forEach(function (el) {
+        var date = new Date(el.getAttribute('datetime'));
+        if (isNaN(date) || el.getAttribute('datetime').indexOf('T') < 0) return;
+        el.title = date.toLocaleString([], { dateStyle: 'long', timeStyle: 'short' });
+    });
+
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+        document.querySelectorAll('[data-shortcut]').forEach(function (el) { el.textContent = '⌘K'; });
+    }
+
+    window.EPIConnect = { toast: toast, csrf: csrf };
 })();

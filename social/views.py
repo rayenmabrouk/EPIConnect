@@ -24,9 +24,10 @@ class FeedView(ListView):
     paginate_by = 15
 
     def get_queryset(self):
-        qs = Post.objects.select_related('author').annotate(
-            comments_count=Count('comments'),
-            likes_count=Count('likes'),
+        qs = Post.objects.select_related('author__profile').annotate(
+            # distinct: two joined relations would otherwise multiply each other's count
+            comments_count=Count('comments', distinct=True),
+            likes_count=Count('likes', distinct=True),
         )
         if self.request.user.is_authenticated:
             qs = qs.annotate(
@@ -34,7 +35,16 @@ class FeedView(ListView):
                     Like.objects.filter(user=self.request.user, post=OuterRef('pk'))
                 )
             )
+            if self.request.GET.get('show') == 'mine':
+                qs = qs.filter(author=self.request.user)
+        if self.request.GET.get('show') == 'unanswered':
+            qs = qs.filter(comments_count=0)
         return qs.order_by('-created_at')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['show'] = self.request.GET.get('show', '')
+        return ctx
 
 
 @method_decorator(ratelimit(key='user', rate='5/m', method='POST', block=True), name='post')
@@ -53,7 +63,7 @@ class PostCreateView(VerifiedStudentMixin, CreateView):
         # First post badge
         if Post.objects.filter(author=self.request.user).count() == 1:
             award_badge(self.request.user, 'first_post')
-        django_messages.success(self.request, 'Post published! +1 EPI-point earned.')
+        django_messages.success(self.request, 'Post published. You earned 1 point.')
         return redirect(reverse('social:detail', kwargs={'pk': post.pk}))
 
 
@@ -65,7 +75,7 @@ class PostDetailView(View):
             ),
             pk=pk,
         )
-        comments = post.comments.select_related('author').order_by('created_at')
+        comments = post.comments.select_related('author__profile').order_by('created_at')
         user_liked = False
         if request.user.is_authenticated:
             user_liked = Like.objects.filter(user=request.user, post=post).exists()
@@ -100,7 +110,7 @@ class CommentCreateView(VerifiedStudentMixin, View):
                     link=f"/social/{post.pk}/",
                 )
 
-            django_messages.success(request, 'Comment added!')
+            django_messages.success(request, 'Reply posted. You earned 2 points.')
             from wallet.utils import award_points, award_badge
             award_points(request.user, 2, 'Left a comment on Help Wall')
             # Active helper badge: 10+ comments
@@ -133,7 +143,7 @@ class CommentDeleteView(LoginRequiredMixin, View):
             raise PermissionDenied
         post_pk = comment.post_id
         comment.delete()
-        django_messages.success(request, 'Comment deleted.')
+        django_messages.success(request, 'Reply deleted.')
         return redirect(reverse('social:detail', kwargs={'pk': post_pk}))
 
 

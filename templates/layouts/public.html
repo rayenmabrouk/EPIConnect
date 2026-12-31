@@ -1,0 +1,33 @@
+{% extends "layouts/document.html" %}
+{% load ui %}
+{% block frame %}
+<div class="public">
+    <header class="public-bar">
+        <a class="brandmark" href="{% url 'core:home' %}">{% include "partials/brandmark.html" %}</a>
+        <nav class="public-links" aria-label="Main">
+            <a href="{% url 'lostfound:list' %}">Lost &amp; found</a>
+            <a href="{% url 'marketplace:list' %}">Marketplace</a>
+            <a href="{% url 'social:feed' %}">Help Wall</a>
+            <a href="{% url 'campus:events' %}">Events</a>
+            <a href="{% url 'campus:clubs' %}">Clubs</a>
+            <a href="{% url 'core:engineering' %}" aria-current="{% nav_current 'core:engineering' %}">Engineering</a>
+        </nav>
+        <div class="ml-auto flex items-center gap-1.5">
+            {% include "partials/theme_button.html" %}
+            {% if user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'core:home' %}">Open EPIConnect</a>
+            {% else %}
+            <a class="btn btn-quiet" href="{% url 'users:login' %}">Sign in</a>
+            <a class="btn btn-primary only-desktop" href="{% url 'users:register' %}">Create account</a>
+            {% endif %}
+        </div>
+    </header>
+    <main id="main" class="public-main" tabindex="-1">{% block content %}{% endblock %}</main>
+    <footer class="public-foot"><div class="wrap">
+        <span class="mr-auto">EPIConnect, for the students of EPI Sousse</span>
+        <a href="{% url 'campus:school' %}">School services</a>
+        <a href="{% url 'core:engineering' %}">How it is built</a>
+        <a href="https://github.com/rayenmabrouk/EPIConnect" rel="noopener">Source code</a>
+    </div></footer>
+</div>
+{% endblock %}
