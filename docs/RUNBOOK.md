@@ -30,6 +30,7 @@ DEBUG=true STATIC_MANIFEST=false python manage.py test
    `powershell -ExecutionPolicy Bypass -File scripts\refresh-github-aws-secrets.ps1`
 3. **Create the infrastructure:** GitHub -> Actions -> *Infrastructure* -> Run workflow -> `apply`.
    The job creates the two S3 buckets if needed (`scripts/bootstrap-buckets.sh`), plans, and applies that plan (~12 min, mostly RDS). The ECS service is created with 0 tasks.
+   Then point the public address at the new load balancer: `scripts/edge-deploy.sh` (needs `npx wrangler login` once).
 4. **Deploy the application:** Actions -> *CI/CD* -> Run workflow (or push to `main`). The pipeline builds, scans, pushes the image, runs migrations and scales the service to 1 task. The URL is in the run summary / annotation and in the SSM parameter `/epiconnect/deploy/app_url`.
 5. **Create the admin account:** Actions -> *Ops* -> `bootstrap_admin`. Username `admin`; the password is the `ADMIN_PASSWORD` key of the Secrets Manager secret `epiconnect/app` (AWS console -> Secrets Manager -> Retrieve secret value). Optionally run `seed_perks`.
 6. Log in as `admin`, verify student accounts (Operations -> Verification in the app, or Student profiles in the admin), then create the clubs and name their leads (Clubs -> Add a club).

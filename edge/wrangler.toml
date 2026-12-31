@@ -1,0 +1,8 @@
+# Cloudflare Pages project behind https://epiconnect.pages.dev (free plan).
+# Deployed with scripts/edge-deploy.sh. ORIGIN and EDGE_SECRET are set there.
+name = "epiconnect"
+pages_build_output_dir = "public"
+compatibility_date = "2026-09-01"
+
+[vars]
+PUBLIC_HOST = "epiconnect.pages.dev"

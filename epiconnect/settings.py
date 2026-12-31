@@ -207,6 +207,11 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_SIZE + 1024 * 1024
 # (the ALB on AWS = 1, none locally = 0). See core/middleware.py.
 TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '0'))
 
+# Public address served by the HTTPS edge proxy (edge/), and the secret it sends
+# with every request. Both empty when visitors reach the load balancer directly.
+PUBLIC_HOST = os.environ.get('PUBLIC_HOST', '')
+EDGE_SECRET = os.environ.get('EDGE_SECRET', '')
+
 # Header set by the load balancer with the scheme the browser used
 # (HTTP_X_FORWARDED_PROTO behind an ALB). Trustworthy only because the task
 # accepts traffic from the ALB security group alone, and the ALB overwrites it.

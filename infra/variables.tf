@@ -49,3 +49,9 @@ variable "alarm_email" {
   type        = string
   default     = ""
 }
+
+variable "public_host" {
+  description = "Public host name served by the HTTPS edge proxy (edge/). Empty: visitors use the load balancer over HTTP."
+  type        = string
+  default     = "epiconnect.pages.dev"
+}
