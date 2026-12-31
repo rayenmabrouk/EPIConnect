@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ event.title }} | Events{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'campus:events' %}">{% icon "chevron-left" %}Events</a>
+<div class="split">
+    <article class="stack">
+        <header class="flex items-start gap-4">
+            {% include "partials/date_leaf.html" with date=event.starts_at %}
+            <div><h1>{{ event.title }}</h1><p class="text-ink-3 mt-1">{% if event.kind == 'other' %}Organised{% else %}{{ event.get_kind_display }}{% endif %}{% if event.club %} by <a class="link" href="{% url 'campus:club' event.club.pk %}">{{ event.club.name }}</a>{% else %} by EPI{% endif %}</p></div>
+        </header>
+        {% if event.image %}<a class="photo" href="{{ event.image.url }}" target="_blank" rel="noopener"><img src="{{ event.image.url }}" alt="Photo for {{ event.title }}"></a>{% endif %}
+        <p class="prose-text text-md">{{ event.description }}</p>
+        {% if attendances %}
+        <section aria-labelledby="who"><h2 id="who" class="mb-3">Who is going</h2>
+            <ul class="people">{% for a in attendances %}<li><a href="{% url 'users:profile' a.user.pk %}">{% avatar a.user %}<span>{{ a.user|display_name }}</span></a></li>{% endfor %}</ul>
+            {% if going_count > 12 %}<p class="text-ink-3 mt-3">{{ going_count }} students are going in total.</p>{% endif %}
+        </section>
+        {% endif %}
+    </article>
+    <aside class="stack-s">
+        <div class="panel panel-pad">
+            <dl class="facts">
+                <div><dt>Starts</dt><dd>{{ event.starts_at|date:"l j F, H:i" }}</dd></div>
+                {% if event.ends_at %}<div><dt>Ends</dt><dd>{% if event.ends_at|date:"Y-m-d" == event.starts_at|date:"Y-m-d" %}{{ event.ends_at|date:"H:i" }}{% else %}{{ event.ends_at|date:"l j F, H:i" }}{% endif %}</dd></div>{% endif %}
+                <div><dt>Where</dt><dd>{{ event.location }}</dd></div>
+                <div><dt>Going</dt><dd class="num">{{ going_count }}{% if event.capacity %} of {{ event.capacity }}{% endif %}</dd></div>
+            </dl>
+            <div class="mt-4 stack-s">
+            {% if event.is_over %}<p class="text-ink-3">This event is over.</p>
+            {% elif not user.is_authenticated %}<a class="btn btn-primary btn-block" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">Sign in to take a place</a>
+            {% elif is_going %}
+                <p class="status status-ok">You are going</p>
+                <form method="post" action="{% url 'campus:attend' event.pk %}">{% csrf_token %}<input type="hidden" name="going" value="false"><button class="btn btn-block" type="submit">Give up my place</button></form>
+            {% elif places_left == 0 %}<p class="font-medium">Every place is taken.</p><p class="text-ink-3">Check back, a place may open up.</p>
+            {% else %}
+                <form method="post" action="{% url 'campus:attend' event.pk %}">{% csrf_token %}<input type="hidden" name="going" value="true"><button class="btn btn-primary btn-block" type="submit">I am going</button></form>
+            {% endif %}
+            {% if not event.is_over %}<a class="btn btn-quiet btn-block" href="{% url 'campus:event_ics' event.pk %}">{% icon "calendar-plus" %}Add to calendar</a>{% endif %}
+            </div>
+        </div>
+        {% if can_manage %}
+        <div class="panel panel-pad">
+            <h2 class="mb-3">Manage this event</h2>
+            <a class="btn btn-block" href="{% url 'campus:event_edit' event.pk %}">Edit event</a>
+            <form method="post" action="{% url 'campus:event_delete' event.pk %}" class="mt-2" data-danger data-confirm="Cancel this event?" data-confirm-text="{{ event.title }} will be removed and everyone who is going will be notified. This cannot be undone." data-confirm-label="Cancel event" data-confirm-dismiss="Keep event">{% csrf_token %}<button class="btn btn-quiet btn-danger btn-block" type="submit">Cancel event</button></form>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

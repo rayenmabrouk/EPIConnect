@@ -1,0 +1,106 @@
+/* Design tokens. Every colour in the interface comes from this file. */
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/instrument-sans-latin.woff2') format('woff2');
+    font-weight: 400 700;
+    font-stretch: 75% 100%;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/instrument-sans-latin-ext.woff2') format('woff2');
+    font-weight: 400 700;
+    font-stretch: 75% 100%;
+    font-display: swap;
+    unicode-range: U+100-130, U+132-151, U+154-17F, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+
+:root {
+    color-scheme: light;
+
+    /* Cool concrete greys, charcoal and EPI red */
+    --canvas: #f2f2f4;
+    --surface: #ffffff;
+    --sunken: #f7f7f8;
+    --hover: #f0f0f2;
+    --line: #e2e2e6;
+    --line-strong: #bdbdc4;
+
+    --ink: #1f1f22;
+    --ink-2: #4b4b50;
+    --ink-3: #67676d;
+
+    /* --brand is for text, icons and rules; --brand-fill for solid areas */
+    --brand: #c91f1d;
+    --brand-fill: #d22321;
+    --brand-hover: #ad1a18;
+    --brand-soft: #fdeceb;
+    --on-brand: #ffffff;
+
+    /* Item states stay clear of the brand red, so red never means "lost" */
+    --lost: #8f5200;
+    --found: #1d5aa8;
+    --ok: #1c7346;
+    --danger: #b3151a;
+    --danger-soft: #fdeceb;
+    --chart-ok: #1d5aa8;
+    --chart-failed: #b3151a;
+
+    /* The luggage tag: item references, points and initials */
+    --tag: #e6e6ea;
+    --tag-line: #b4b4bc;
+    --tag-ink: #333338;
+
+    /* Charcoal surface for the few areas that need weight */
+    --slab: #333336;
+    --on-slab: #ffffff;
+    --on-slab-2: #c9c9cf;
+
+    --shadow-pop: 0 1px 2px rgb(20 20 24 / 0.08), 0 12px 32px -8px rgb(20 20 24 / 0.24);
+
+    --radius-s: 4px;
+    --radius: 6px;
+    --radius-l: 10px;
+
+    --sidebar: 236px;
+    --topbar: 56px;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --canvas: #131315;
+    --surface: #1b1b1e;
+    --sunken: #222226;
+    --hover: #27272b;
+    --line: #313137;
+    --line-strong: #54545c;
+
+    --ink: #ededf0;
+    --ink-2: #bdbdc4;
+    --ink-3: #96969f;
+
+    --brand: #ff7a74;
+    --brand-fill: #d22321;
+    --brand-hover: #b81d1b;
+    --brand-soft: #3a1c1c;
+    --on-brand: #ffffff;
+
+    --lost: #e5a54b;
+    --found: #7fb0ee;
+    --ok: #63c793;
+    --danger: #f97a74;
+    --danger-soft: #3a1c1c;
+    --chart-ok: #4f8ad6;
+    --chart-failed: #e25a54;
+
+    --tag: #3a3a40;
+    --tag-line: #65656e;
+    --tag-ink: #e4e4e9;
+
+    --slab: #29292d;
+
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}

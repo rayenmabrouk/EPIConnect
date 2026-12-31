@@ -1,0 +1,6 @@
+{% load ui %}<li class="listing">
+    <div class="listing-photo">{% if listing.image %}<img src="{{ listing.image.url }}" alt="" loading="lazy">{% else %}{% include "partials/category_icon.html" with category=listing.category %}{% endif %}</div>
+    <p class="listing-price num">{% if listing.price %}{{ listing.price|floatformat:"-2" }} TND{% else %}Free{% endif %}</p>
+    <a class="listing-title" href="{% url 'marketplace:detail' listing.pk %}">{{ listing.title }}</a>
+    <p class="text-ink-3 truncate">{{ listing.get_category_display }}, {% ago listing.created_at %}</p>
+</li>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if form.instance.pk %}Edit club{% else %}Add a club{% endif %} | EPIConnect{% endblock %}
+{% block page_class %}page page-narrow{% endblock %}
+{% block content %}
+{% if form.instance.pk %}<a class="back-link" href="{% url 'campus:club' form.instance.pk %}">{% icon "chevron-left" %}Back to club</a>
+{% else %}<a class="back-link" href="{% url 'campus:clubs' %}">{% icon "chevron-left" %}Clubs</a>{% endif %}
+<header class="page-head"><h1>{% if form.instance.pk %}Edit club{% else %}Add a club{% endif %}</h1></header>
+<form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="form-two">{% field form.name %}{% field form.field %}</div>
+    {% field form.description %}
+    {% if form.lead %}{% field form.lead optional=True %}{% endif %}
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% if form.instance.pk %}Save changes{% else %}Add club{% endif %}</button>
+        <a class="btn btn-quiet" href="{% if form.instance.pk %}{% url 'campus:club' form.instance.pk %}{% else %}{% url 'campus:clubs' %}{% endif %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

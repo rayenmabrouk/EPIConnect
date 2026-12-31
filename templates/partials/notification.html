@@ -1,0 +1,4 @@
+{% load ui %}<a class="notif{% if not n.is_read %} is-unread{% endif %}" href="{% url 'notifications:read' n.pk %}">
+    {% if n.type == 'message' %}{% icon "messages-square" %}{% elif n.type == 'comment' %}{% icon "message-square" %}{% elif n.type == 'like' %}{% icon "heart" %}{% else %}{% icon "info" %}{% endif %}
+    <div><p>{{ n.content }}</p>{% ago n.created_at %}</div>
+</a>

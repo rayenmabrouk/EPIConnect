@@ -1,0 +1,2 @@
+{% load ui %}{% if user.is_authenticated and user.profile.is_verified %}<button type="button" class="like" data-action="toggle-like" data-url="{% url 'social:like' post.pk %}" aria-pressed="{% if liked %}true{% else %}false{% endif %}" aria-label="Like this post">{% icon "heart" %}<span class="num" data-like-count>{{ post.likes_count }}</span></button>
+{% else %}<span class="like like-static">{% icon "heart" %}<span class="num">{{ post.likes_count }}</span><span class="sr-only"> likes</span></span>{% endif %}

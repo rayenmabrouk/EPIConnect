@@ -1,0 +1,5 @@
+{% extends "layouts/public.html" %}
+{% block title %}Form expired | EPIConnect{% endblock %}
+{% block content %}
+<div class="auth"><p class="text-ink-3 num mb-1">Error 403</p><h1>This form has expired</h1><p class="!mt-2 !mb-6">Nothing was saved. Go back, reload the page and send it again. Cookies must be enabled.</p><a class="btn btn-primary" href="{% url 'core:home' %}">Go to home</a></div>
+{% endblock %}

@@ -1,49 +1,30 @@
 from django import forms
+
+from core.forms import StyledFormMixin
+
 from .models import Listing
 
-TAILWIND_INPUT = (
-    'w-full px-4 py-2 border border-stone-300 rounded-lg '
-    'focus:ring-2 focus:ring-primary-500 focus:border-primary-500 '
-    'dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 '
-    'dark:placeholder-slate-500 bg-stone-50 text-gray-900'
-)
 
-
-class ListingForm(forms.ModelForm):
+class ListingForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Listing
         fields = ['title', 'description', 'price', 'category', 'image']
+        labels = {'price': 'Price (TND)', 'image': 'Photo'}
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 4, 'class': TAILWIND_INPUT}),
-            'price': forms.NumberInput(attrs={'step': '0.01', 'min': '0', 'class': TAILWIND_INPUT}),
+            'description': forms.Textarea(attrs={'rows': 5, 'placeholder': 'Condition, edition, where to pick it up'}),
+            'price': forms.NumberInput(attrs={'step': '0.01', 'min': '0', 'inputmode': 'decimal'}),
+            'image': forms.FileInput(attrs={'accept': 'image/*'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            if 'class' not in field.widget.attrs:
-                field.widget.attrs['class'] = TAILWIND_INPUT
 
-
-class ListingFilterForm(forms.Form):
-    q = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': TAILWIND_INPUT,
-            'placeholder': 'Search listings...',
-        }),
-    )
-    category = forms.ChoiceField(
-        required=False,
-        choices=[('', 'All categories')] + Listing.CATEGORY_CHOICES,
-        widget=forms.Select(attrs={'class': TAILWIND_INPUT}),
-    )
+class ListingFilterForm(StyledFormMixin, forms.Form):
+    q = forms.CharField(required=False, widget=forms.SearchInput(attrs={'placeholder': 'Search listings'}))
+    category = forms.ChoiceField(required=False, choices=[('', 'All categories')] + Listing.CATEGORY_CHOICES)
     sort = forms.ChoiceField(
         required=False,
         choices=[
             ('', 'Newest first'),
-            ('price_asc', 'Price: Low to High'),
-            ('price_desc', 'Price: High to Low'),
+            ('price_asc', 'Price: low to high'),
+            ('price_desc', 'Price: high to low'),
         ],
-        widget=forms.Select(attrs={'class': TAILWIND_INPUT}),
     )

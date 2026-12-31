@@ -19,3 +19,10 @@ class SecurityDashboardTests(TestCase):
         record = captured.records[0]
         self.assertEqual(record.action, 'login_failed')
         self.assertEqual(record.event, 'audit')
+
+    def test_system_page_is_superuser_only(self):
+        url = reverse('auditlog:system')
+        self.client.force_login(make_user('student'))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(make_user('admin', is_superuser=True, is_staff=True))
+        self.assertContains(self.client.get(url), 'All dependencies are working')

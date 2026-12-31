@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if form.instance.pk %}Edit event{% else %}Publish an event{% endif %} | EPIConnect{% endblock %}
+{% block page_class %}page page-narrow{% endblock %}
+{% block content %}
+{% if form.instance.pk %}<a class="back-link" href="{% url 'campus:event' form.instance.pk %}">{% icon "chevron-left" %}Back to event</a>
+{% else %}<a class="back-link" href="{% url 'campus:events' %}">{% icon "chevron-left" %}Events</a>{% endif %}
+<header class="page-head"><div><h1>{% if form.instance.pk %}Edit event{% else %}Publish an event{% endif %}</h1>
+<p>{% if form.instance.pk %}People who are going are notified when the time or place changes.{% else %}Members of the club are notified as soon as you publish.{% endif %}</p></div></header>
+<form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    {% field form.title %}
+    <div class="form-two">{% field form.club %}{% field form.kind %}</div>
+    <div class="form-two">{% field form.starts_at %}{% field form.ends_at optional=True %}</div>
+    <div class="form-two">{% field form.location %}{% field form.capacity hint="Leave empty for no limit." optional=True %}</div>
+    {% field form.description %}
+    {% include "partials/image_field.html" with image_field=form.image label="Photo" current=form.initial.image %}
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% if form.instance.pk %}Save changes{% else %}Publish event{% endif %}</button>
+        <a class="btn btn-quiet" href="{% if form.instance.pk %}{% url 'campus:event' form.instance.pk %}{% else %}{% url 'campus:events' %}{% endif %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load ui %}<div class="field">
+    <label for="{{ image_field.id_for_label }}">{{ label }} <span class="field-optional">(optional)</span></label>
+    {{ image_field }}
+    <p class="field-hint">JPG, PNG, GIF or WebP, up to 5 MB.</p>
+    {% for error in image_field.errors %}<p class="field-error"{% if forloop.first %} id="{{ image_field.auto_id }}_error"{% endif %}>{% icon "circle-alert" %}{{ error }}</p>{% endfor %}
+    <img class="preview-img self-start" data-preview-for="{{ image_field.auto_id }}" alt="Selected photo" {% if current %}src="{{ current.url }}"{% else %}hidden{% endif %}>
+</div>

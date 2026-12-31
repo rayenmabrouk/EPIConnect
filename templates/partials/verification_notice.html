@@ -1,0 +1,5 @@
+{% load ui %}<div class="notice notice-tag mb-6">
+    {% icon "badge-check" %}
+    <p>{% if user.profile.student_id %}<strong>Your student ID is waiting for review.</strong> An administrator has to verify {{ user.profile.student_id }} before you can post, reply or sell. You can browse and send messages in the meantime.
+    {% else %}<strong>Add your student ID.</strong> You need a verified ID to post, reply or sell. <a class="link" href="{% url 'users:profile_edit' %}">Add it in settings</a>{% endif %}</p>
+</div>

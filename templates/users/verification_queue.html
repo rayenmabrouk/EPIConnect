@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Verification | EPIConnect{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Student verification</h1><p>Compare each student ID with the school's records before you verify it. Verified students can post, reply and sell.</p></div></header>
+<div class="stack">
+    <section aria-labelledby="v-pending">
+        <h2 id="v-pending" class="mb-2">Waiting for review <span class="text-ink-3 font-normal num">{{ pending|length }}</span></h2>
+        {% if pending %}
+        <div class="table-scroll"><table class="table">
+            <thead><tr><th>Student</th><th>Student ID</th><th>Email</th><th>Registered</th><th><span class="sr-only">Action</span></th></tr></thead>
+            <tbody>{% for p in pending %}<tr>
+                <td><a class="font-semibold hover:underline" href="{% url 'users:profile' p.user.pk %}">{{ p.user|display_name }}</a><br><span class="text-ink-3">@{{ p.user.username }}</span></td>
+                <td class="num font-medium">{{ p.student_id }}</td><td>{{ p.user.email }}</td><td class="whitespace-nowrap">{% ago p.user.date_joined %}</td>
+                <td class="right"><form method="post" action="{% url 'users:set_verification' p.pk %}">{% csrf_token %}<input type="hidden" name="verified" value="true"><button class="btn btn-primary btn-sm" type="submit">Verify<span class="sr-only"> {{ p.user.username }}</span></button></form></td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty border-t border-line"><h3>Nobody is waiting</h3><p>New registrations appear here with the ID they entered.</p></div>{% endif %}
+        {% if without_id %}<p class="text-ink-3 mt-3">{{ without_id }} account{{ without_id|pluralize }} without a student ID cannot be verified yet.</p>{% endif %}
+    </section>
+    {% if recent %}
+    <section aria-labelledby="v-recent">
+        <h2 id="v-recent" class="mb-2">Newest verified students</h2>
+        <ul class="rows">{% for p in recent %}<li class="row row-static">{% avatar p.user %}<div class="row-main"><a class="row-title" href="{% url 'users:profile' p.user.pk %}">{{ p.user|display_name }}</a><p class="row-sub">{{ p.student_id|default:"No student ID" }}</p></div>
+            <form method="post" action="{% url 'users:set_verification' p.pk %}" data-danger data-confirm="Withdraw this verification?" data-confirm-text="{{ p.user.username }} will no longer be able to post, reply or sell." data-confirm-label="Withdraw">{% csrf_token %}<input type="hidden" name="verified" value="false"><button class="btn btn-quiet btn-sm" type="submit">Withdraw<span class="sr-only"> verification of {{ p.user.username }}</span></button></form></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

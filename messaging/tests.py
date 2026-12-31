@@ -63,3 +63,11 @@ class MessagingTests(TestCase):
     @override_settings(MAX_UPLOAD_SIZE=100)
     def test_oversized_image_rejected(self):
         self.assertEqual(self.send(self.alice, image=png_upload(size=(64, 64))).status_code, 400)
+
+    def test_inbox_shows_last_message_and_unread_count(self):
+        self.send(self.alice, content='first')
+        self.send(self.alice, content='second')
+        self.client.force_login(self.bob)
+        [row] = self.client.get(reverse('messaging:inbox')).context['conv_data']
+        self.assertEqual(row['other_user'], self.alice)
+        self.assertEqual((row['conversation'].last_msg_content, row['conversation'].unread_count), ('second', 2))

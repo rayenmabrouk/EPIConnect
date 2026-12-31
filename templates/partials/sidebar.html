@@ -1,0 +1,45 @@
+{% load ui %}<aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+        <a class="brandmark" href="{% url 'core:home' %}">{% include "partials/brandmark.html" %}</a>
+        <button type="button" class="btn btn-quiet btn-icon only-mobile ml-auto" data-action="close-nav" aria-label="Close menu">{% icon "x" %}</button>
+    </div>
+    <nav aria-label="Main">
+        <div class="nav-group">
+            <a class="nav-item" href="{% url 'core:home' %}" aria-current="{% nav_current 'core:home' %}">{% icon "house" %}Home</a>
+            <a class="nav-item" href="{% url 'lostfound:list' %}" aria-current="{% nav_current 'lostfound' %}">{% icon "tag" %}Lost &amp; found</a>
+            <a class="nav-item" href="{% url 'marketplace:list' %}" aria-current="{% nav_current 'marketplace' %}">{% icon "store" %}Marketplace</a>
+            <a class="nav-item" href="{% url 'social:feed' %}" aria-current="{% nav_current 'social' %}">{% icon "message-circle-question" %}Help Wall</a>
+            <a class="nav-item" href="{% url 'campus:events' %}" aria-current="{% nav_current 'campus:events' 'campus:event' 'campus:event_create' 'campus:event_edit' %}">{% icon "calendar" %}Events</a>
+            <a class="nav-item" href="{% url 'campus:clubs' %}" aria-current="{% nav_current 'campus:clubs' 'campus:club' 'campus:club_create' 'campus:club_edit' %}">{% icon "users" %}Clubs</a>
+            <a class="nav-item" href="{% url 'wallet:leaderboard' %}" aria-current="{% nav_current 'wallet:leaderboard' %}">{% icon "trophy" %}Leaderboard</a>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="nav-group">
+            <p class="nav-label">You</p>
+            <a class="nav-item" href="{% url 'messaging:inbox' %}" aria-current="{% nav_current 'messaging' %}">{% icon "messages-square" %}Messages{% if unread_messages_count %}<span class="count nav-end">{{ unread_messages_count }}<span class="sr-only"> unread</span></span>{% endif %}</a>
+            <a class="nav-item" href="{% url 'users:dashboard' %}" aria-current="{% nav_current 'users:dashboard' %}">{% icon "archive" %}Your activity</a>
+            <a class="nav-item" href="{% url 'wallet:wallet' %}" aria-current="{% nav_current 'wallet:wallet' 'wallet:perks' %}">{% icon "wallet" %}Points<span class="nav-end num text-ink-3">{{ wallet_balance }}</span></a>
+        </div>
+        {% endif %}
+        {% if can_verify_students or user.is_superuser %}
+        <div class="nav-group">
+            <p class="nav-label">Operations</p>
+            {% if can_verify_students %}
+            <a class="nav-item" href="{% url 'users:verification' %}" aria-current="{% nav_current 'users:verification' %}">{% icon "user-check" %}Verification{% if pending_verifications %}<span class="count nav-end">{{ pending_verifications }}<span class="sr-only"> waiting</span></span>{% endif %}</a>
+            {% endif %}
+            {% if user.is_superuser %}
+            <a class="nav-item" href="{% url 'auditlog:dashboard' %}" aria-current="{% nav_current 'auditlog:dashboard' %}">{% icon "shield" %}Security</a>
+            <a class="nav-item" href="{% url 'auditlog:system' %}" aria-current="{% nav_current 'auditlog:system' %}">{% icon "activity" %}System</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+        {% if not user.is_authenticated %}
+        <a class="btn btn-primary btn-block" href="{% url 'users:register' %}">Create account</a>
+        <a class="btn btn-block mt-2 mb-3" href="{% url 'users:login' %}">Sign in</a>
+        {% endif %}
+        <a class="nav-item" href="{% url 'campus:school' %}" aria-current="{% nav_current 'campus:school' %}">{% icon "landmark" %}School services</a>
+        <a class="nav-item" href="{% url 'core:engineering' %}">{% icon "server" %}How it is built</a>
+    </div>
+</aside>
