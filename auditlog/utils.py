@@ -14,7 +14,7 @@ def get_client_ip(request):
 
 def _one_line(value):
     """User text must not be able to start a new line in the log stream."""
-    return value.replace('\r', ' ').replace('\n', ' ') if value else value
+    return value.replace('\r', ' ').replace('\n', ' ') if value else None
 
 
 def record(request, action, user=None, details=''):
