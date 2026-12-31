@@ -171,6 +171,7 @@
         var original = img.getAttribute('src');
         input.addEventListener('change', function () {
             var file = input.files[0];
+            if (file && !file.type.startsWith('image/')) file = null;
             if (file) img.src = URL.createObjectURL(file);
             else if (original) img.src = original;
             img.hidden = !file && !original;

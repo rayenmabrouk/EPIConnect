@@ -14,5 +14,5 @@ python-dotenv==1.2.3
 
 # Transitive dependencies pinned above the versions with known vulnerabilities
 # (found by pip-audit in CI; see docs/ARCHITECTURE.md > DevSecOps)
-sqlparse>=0.6.0
+sqlparse>=0.6.1
 urllib3>=2.7.0
