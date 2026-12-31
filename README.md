@@ -74,3 +74,7 @@ Deploying to AWS, operations, rollback, cost control and troubleshooting: [docs/
 - [Architecture](docs/ARCHITECTURE.md) - application, original deployment, AWS design, CI/CD, DevSecOps, monitoring, cost
 - [Runbook](docs/RUNBOOK.md) - local run, deployment, rollback, observability, troubleshooting
 - [Security policy](SECURITY.md)
+
+## Licence
+
+All rights reserved. The code is public to read, not to reuse: copying, modifying or deploying it needs written permission. See [LICENSE](LICENSE).
