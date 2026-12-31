@@ -46,7 +46,7 @@ class PerksView(LoginRequiredMixin, View):
 class LeaderboardView(View):
     def get(self, request):
         from django.db.models import Q
-        now = timezone.now()
+        now = timezone.localtime()
         month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
         top_wallets = (
@@ -125,5 +125,5 @@ class RedeemView(LoginRequiredMixin, View):
                 points_spent=perk.cost,
             )
 
-        messages.success(request, f'You redeemed "{perk.title}"! Show this page at the campus desk to claim it.')
+        messages.success(request, f'You redeemed "{perk.title}". Show this page at the campus desk to claim it.')
         return redirect(reverse('wallet:wallet'))

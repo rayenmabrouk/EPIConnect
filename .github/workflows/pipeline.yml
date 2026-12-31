@@ -117,8 +117,11 @@ jobs:
         run: bandit -r . -c pyproject.toml
 
       - name: SCA - Python dependencies (pip-audit, OSV + PyPI advisories)
+        # CVE-2026-137940 (pillow <= 13.0.0): crash in ImageMath integer division.
+        # The application never uses ImageMath and no fixed release exists yet.
+        # Remove the exception as soon as a pillow release fixes it.
         run: |
-          pip-audit -r requirements.txt --require-hashes --disable-pip --strict
+          pip-audit -r requirements.txt --require-hashes --disable-pip --strict --ignore-vuln CVE-2026-137940
           pip-audit -r requirements-dev.txt --require-hashes --disable-pip --strict
 
       - name: SCA - build-time npm dependencies

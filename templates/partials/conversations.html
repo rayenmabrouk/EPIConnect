@@ -1,0 +1,14 @@
+{% load ui %}<nav class="convs" aria-label="Conversations">
+    <h1 class="convs-head">Messages</h1>
+    <ul>
+    {% for data in conv_data %}{% with c=data.conversation other=data.other_user %}
+        <li><a class="conv{% if c.unread_count %} is-unread{% endif %}" href="{% url 'messaging:detail' c.pk %}" aria-current="{% if c.pk == conversation.pk %}page{% else %}false{% endif %}">
+            {% avatar other %}
+            <span class="min-w-0 flex-1">
+                <span class="flex gap-2"><span class="conv-name">{% if other %}{{ other|display_name }}{% else %}Deleted user{% endif %}</span>{% if c.last_msg_time %}<span class="conv-time">{% ago c.last_msg_time %}</span>{% endif %}</span>
+                <span class="flex gap-2 items-center"><span class="conv-last">{% if not c.last_msg_time %}No messages yet{% else %}{% if c.last_msg_sender == user.pk %}You: {% endif %}{{ c.last_msg_content|default:"Photo" }}{% endif %}</span>{% if c.unread_count %}<span class="count ml-auto">{{ c.unread_count }}</span>{% endif %}</span>
+            </span>
+        </a></li>
+    {% endwith %}{% endfor %}
+    </ul>
+</nav>

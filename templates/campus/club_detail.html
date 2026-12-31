@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ club.name }} | Clubs{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'campus:clubs' %}">{% icon "chevron-left" %}Clubs</a>
+<div class="split">
+    <div class="stack">
+        <header><h1>{{ club.name }}</h1><p class="text-ink-3 mt-1">{{ club.get_field_display }}</p></header>
+        <p class="prose-text text-md">{{ club.description }}</p>
+        <section aria-labelledby="c-next">
+            <div class="section-head"><h2 id="c-next">Upcoming events</h2>{% if can_publish %}<a class="link" href="{% url 'campus:event_create' %}?club={{ club.pk }}">Publish an event</a>{% endif %}</div>
+            {% if upcoming %}<ul class="rows">{% for event in upcoming %}{% include "partials/event_row.html" %}{% endfor %}</ul>
+            {% else %}<div class="rows"><p class="quiet-empty">Nothing is planned yet.</p></div>{% endif %}
+        </section>
+        {% if past %}<section aria-labelledby="c-past"><h2 id="c-past" class="mb-2">Past events</h2><ul class="rows">{% for event in past %}{% include "partials/event_row.html" %}{% endfor %}</ul></section>{% endif %}
+    </div>
+    <aside class="stack-s">
+        <div class="panel panel-pad">
+            <p class="font-semibold num">{{ member_count }} member{{ member_count|pluralize }}</p>
+            {% if club.lead %}<a class="flex items-center gap-3 my-4" href="{% url 'users:profile' club.lead.pk %}">{% avatar club.lead %}<span><span class="block font-semibold">{{ club.lead|display_name }}</span><span class="text-ink-3">Leads the club</span></span></a>{% else %}<p class="text-ink-3 my-3">This club has no lead at the moment.</p>{% endif %}
+            {% if not user.is_authenticated %}<a class="btn btn-primary btn-block" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">Sign in to join</a>
+            {% elif user == club.lead %}<p class="text-ink-3">You lead this club.</p>
+            {% elif is_member %}<p class="status status-ok mb-3">You are a member</p>
+            <form method="post" action="{% url 'campus:membership' club.pk %}">{% csrf_token %}<input type="hidden" name="member" value="false"><button class="btn btn-block" type="submit">Leave the club</button></form>
+            {% else %}<form method="post" action="{% url 'campus:membership' club.pk %}">{% csrf_token %}<input type="hidden" name="member" value="true"><button class="btn btn-primary btn-block" type="submit">Join the club</button></form>{% endif %}
+            {% if can_manage %}<a class="btn btn-quiet btn-block mt-2" href="{% url 'campus:club_edit' club.pk %}">Edit club</a>{% endif %}
+        </div>
+        {% if memberships %}
+        <section class="mt-4" aria-labelledby="c-members"><h2 id="c-members" class="mb-3">Members</h2>
+            <ul class="people">{% for m in memberships %}<li><a href="{% url 'users:profile' m.user.pk %}">{% avatar m.user %}<span>{{ m.user|display_name }}</span></a></li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

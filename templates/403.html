@@ -1,0 +1,5 @@
+{% extends "layouts/public.html" %}
+{% block title %}You do not have access to this | EPIConnect{% endblock %}
+{% block content %}
+<div class="auth"><p class="text-ink-3 num mb-1">Error 403</p><h1>You do not have access to this</h1><p class="!mt-2 !mb-6">It belongs to someone else, or needs an account with more rights.</p><a class="btn btn-primary" href="{% url 'core:home' %}">Go to home</a></div>
+{% endblock %}

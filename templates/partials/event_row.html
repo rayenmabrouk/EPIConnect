@@ -1,0 +1,9 @@
+{% load ui %}<li class="row">
+    {% include "partials/date_leaf.html" with date=event.starts_at %}
+    <div class="row-main">
+        <a class="row-title row-link" href="{% url 'campus:event' event.pk %}">{{ event.title }}</a>
+        <p class="row-sub">{{ event.starts_at|date:"l H:i" }}, {{ event.location }}</p>
+    </div>
+    <div class="event-meta"><span>{{ event.club.name|default:"EPI" }}</span><span class="text-ink-3">{{ event.get_kind_display }}</span></div>
+    {% if event.going_count is not None %}<span class="event-going num">{% if event.is_going %}<span class="status status-ok">Going</span>{% elif event.going_count %}{{ event.going_count }}{% if event.capacity %} of {{ event.capacity }}{% endif %} going{% endif %}</span>{% endif %}
+</li>

@@ -84,3 +84,48 @@ class VerificationTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)  # form re-rendered with an error
         self.assertFalse(StudentProfile.objects.get(user=user).profile_picture)
+
+
+class VerificationQueueTests(TestCase):
+    def setUp(self):
+        self.pending = make_user('pending', verified=False)
+        self.url = reverse('users:set_verification', args=[self.pending.profile.pk])
+
+    def test_students_cannot_open_or_use_the_queue(self):
+        self.client.force_login(make_user('student'))
+        self.assertEqual(self.client.get(reverse('users:verification')).status_code, 403)
+        self.assertEqual(self.client.post(self.url, {'verified': 'true'}).status_code, 403)
+        self.pending.profile.refresh_from_db()
+        self.assertFalse(self.pending.profile.is_verified)
+
+    def test_administrator_verifies_and_student_is_told(self):
+        self.client.force_login(make_user('admin', is_superuser=True, is_staff=True))
+        self.assertContains(self.client.get(reverse('users:verification')), 'EPI-pending')
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.client.post(self.url, {'verified': 'true'})
+        self.pending.profile.refresh_from_db()
+        self.assertTrue(self.pending.profile.is_verified)
+        self.assertEqual(self.pending.notifications.count(), 1)
+        self.assertTrue(AuditLog.objects.filter(action='student_verify').exists())
+
+
+class PasswordChangeTests(TestCase):
+    def test_change_keeps_the_session_and_is_audited(self):
+        user = make_user('alice')
+        self.client.force_login(user)
+        new = 'An0ther-Str0ng-Phrase!'
+        self.client.post(reverse('users:password_change'), {
+            'old_password': PASSWORD, 'new_password1': new, 'new_password2': new})
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new))
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 200)
+        self.assertTrue(AuditLog.objects.filter(action='password_change', user=user).exists())
+
+
+class ProgrammeTests(TestCase):
+    def test_profile_shows_programme_and_school(self):
+        user = make_user('alice')
+        user.profile.programme = 'ds-eng-cloud'
+        user.profile.save()
+        response = self.client.get(reverse('users:profile', args=[user.pk]))
+        self.assertContains(response, 'Engineering, Cloud and Networks, EPI Digital School')

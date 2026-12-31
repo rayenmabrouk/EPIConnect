@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Clubs | EPIConnect{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><h1>Clubs</h1><p>Run by students. Join one and you are told about its events.</p></div>
+    {% if perms.campus.add_club and perms.campus.change_club %}<a class="btn btn-primary" href="{% url 'campus:club_create' %}">{% icon "plus" %}Add a club</a>{% endif %}
+</header>
+<nav class="tabs" aria-label="Filter clubs by activity">
+    <a class="tab" href="{% url 'campus:clubs' %}" aria-current="{% if not field %}page{% else %}false{% endif %}">All</a>
+    {% for value, label in club_fields %}<a class="tab" href="?field={{ value }}" aria-current="{% if field == value %}page{% else %}false{% endif %}">{{ label }}</a>{% endfor %}
+</nav>
+{% if clubs %}
+<ul class="rows rows-flush">{% for club in clubs %}<li class="row">
+    <div class="club-main"><a class="row-title row-link" href="{% url 'campus:club' club.pk %}">{{ club.name }}</a><p class="row-sub">{{ club.get_field_display }}</p></div>
+    <p class="item-desc">{{ club.description }}</p>
+    <span class="event-going num">{% if club.pk in my_clubs %}<span class="status status-ok">Member</span>{% else %}{{ club.member_count }} member{{ club.member_count|pluralize }}{% endif %}</span>
+</li>{% endfor %}</ul>
+{% elif field %}
+<div class="empty"><h2>No clubs in this area</h2><p>See what the other clubs do.</p><a class="btn" href="{% url 'campus:clubs' %}">Show all clubs</a></div>
+{% else %}
+<div class="empty"><h2>No clubs have been added yet</h2><p>An administrator adds each club and names its lead.</p></div>
+{% endif %}
+{% endblock %}

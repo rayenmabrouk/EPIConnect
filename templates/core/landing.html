@@ -1,0 +1,79 @@
+{% extends "layouts/public.html" %}
+{% load ui %}
+{% block title %}EPIConnect, the student board{% endblock %}
+{% block content %}
+<section class="wrap hero">
+    <div class="hero-copy">
+        <h1>Lost your calculator? Someone on campus may have it.</h1>
+        <p>EPIConnect is where EPI students return lost property, sell what they no longer need, help each other with coursework and follow their clubs. Anyone can look around. Only students with a verified ID can post.</p>
+        <div class="flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" href="{% url 'lostfound:list' %}">Browse lost &amp; found</a>
+            <a class="btn btn-lg" href="{% url 'users:register' %}">Create account</a>
+        </div>
+    </div>
+    <div class="hero-tags">
+        {% for item in tag_items %}
+        <a class="bigtag" href="{% url 'lostfound:detail' item.pk %}">
+            <span class="bigtag-ref num">{{ item|ref }}</span>
+            <span class="bigtag-title">{{ item.title|truncatechars:48 }}</span>
+            <span class="bigtag-facts">
+                <span><b>{{ item.get_status_display }}</b>{{ item.date|date:"j F Y" }}</span>
+                <span><b>Where</b>{{ item.location|truncatechars:34 }}</span>
+            </span>
+        </a>
+        {% empty %}
+        <a class="bigtag" href="{% url 'lostfound:list' %}">
+            <span class="bigtag-ref">Lost &amp; found</span>
+            <span class="bigtag-title">Nothing is missing right now</span>
+            <span class="bigtag-facts"><span>Every reported item gets a tag like this one.</span></span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="wrap split-even landing-lists">
+    <section aria-labelledby="l-items">
+        <div class="section-head"><h2 id="l-items">Reported and still open</h2><a class="link" href="{% url 'lostfound:list' %}">All items</a></div>
+        {% if latest_items %}<ul class="rows">{% for item in latest_items %}{% include "partials/item_row.html" %}{% endfor %}</ul>
+        {% else %}<div class="rows"><p class="quiet-empty">No open reports. New ones appear here first.</p></div>{% endif %}
+    </section>
+    <section aria-labelledby="l-posts">
+        <div class="section-head"><h2 id="l-posts">Asked on the Help Wall</h2><a class="link" href="{% url 'social:feed' %}">All posts</a></div>
+        {% if latest_posts %}<ul class="rows">{% for post in latest_posts %}{% include "partials/post_row.html" %}{% endfor %}</ul>
+        {% else %}<div class="rows"><p class="quiet-empty">No questions yet.</p></div>{% endif %}
+    </section>
+</div>
+
+{% if upcoming_events %}
+<section class="wrap mt-14" aria-labelledby="l-events">
+    <div class="section-head"><h2 id="l-events">Coming up on campus</h2><a class="link" href="{% url 'campus:events' %}">All events</a></div>
+    <ul class="rows">{% for event in upcoming_events %}{% include "partials/event_row.html" %}{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if latest_listings %}
+<section class="wrap mt-14" aria-labelledby="l-listings">
+    <div class="section-head"><h2 id="l-listings">For sale by students</h2><a class="link" href="{% url 'marketplace:list' %}">All listings</a></div>
+    <ul class="listings">{% for listing in latest_listings %}{% include "partials/listing_card.html" %}{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="wrap mt-16" aria-labelledby="l-how">
+    <h2 id="l-how" class="text-xl tracking-tight">Getting an account that can post</h2>
+    <ol class="steps">
+        <li><h3>Register with your student ID</h3><p>You can sign in and browse straight away.</p></li>
+        <li><h3>An administrator checks the ID</h3><p>Once it is verified, it can no longer be changed.</p></li>
+        <li><h3>Post, reply and sell</h3><p>Helping others earns points you can exchange for campus perks.</p></li>
+    </ol>
+</section>
+
+<section class="wrap mt-16">
+    <div class="eng-strip">
+        <div>
+            <h2 class="text-xl tracking-tight">Built and operated as a real service</h2>
+            <p class="text-ink-2 mt-1 max-w-[62ch]">A Django application delivered to AWS Fargate by a pipeline that tests, scans and attacks every image before it can ship. See the architecture, the decisions behind it and the flaws that were found and fixed.</p>
+        </div>
+        <a class="btn btn-lg" href="{% url 'core:engineering' %}">See how it is built</a>
+    </div>
+</section>
+{% endblock %}

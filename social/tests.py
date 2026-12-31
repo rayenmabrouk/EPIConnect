@@ -3,7 +3,7 @@ from django.urls import reverse
 
 from core.testutils import make_user
 from notifications.models import Notification
-from social.models import Post
+from social.models import Comment, Like, Post
 from wallet.models import Wallet
 
 
@@ -65,3 +65,23 @@ class PostTests(TestCase):
         codes = [self.client.post(reverse('social:create'), {'content': f'spam {i}'}).status_code for i in range(7)]
         self.assertEqual(codes[:5], [302] * 5)
         self.assertEqual(codes[5], 429)
+
+
+class FeedTests(TestCase):
+    def test_likes_and_comments_do_not_multiply_each_other(self):
+        author, other = make_user('author'), make_user('other')
+        post = Post.objects.create(author=author, content='Question')
+        for user in (author, other):
+            Like.objects.create(user=user, post=post)
+        for _ in range(3):
+            Comment.objects.create(post=post, author=other, content='Answer')
+        shown = self.client.get(reverse('social:feed')).context['posts'][0]
+        self.assertEqual((shown.likes_count, shown.comments_count), (2, 3))
+
+    def test_unanswered_filter(self):
+        author = make_user('author')
+        answered = Post.objects.create(author=author, content='Answered')
+        Comment.objects.create(post=answered, author=author, content='Done')
+        waiting = Post.objects.create(author=author, content='Waiting')
+        response = self.client.get(reverse('social:feed'), {'show': 'unanswered'})
+        self.assertEqual(list(response.context['posts']), [waiting])

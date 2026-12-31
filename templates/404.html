@@ -1,0 +1,5 @@
+{% extends "layouts/public.html" %}
+{% block title %}This page does not exist | EPIConnect{% endblock %}
+{% block content %}
+<div class="auth"><p class="text-ink-3 num mb-1">Error 404</p><h1>This page does not exist</h1><p class="!mt-2 !mb-6">The item, listing or post may have been deleted by its author.</p><a class="btn btn-primary" href="{% url 'core:home' %}">Go to home</a></div>
+{% endblock %}

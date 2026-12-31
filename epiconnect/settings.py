@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'lostfound',
     'marketplace',
     'social',
+    'campus',
     'messaging',
     'notifications',
     'wallet',
@@ -95,6 +96,7 @@ TEMPLATES = [
                 'notifications.context_processors.unread_notifications_count',
                 'messaging.context_processors.unread_messages_count',
                 'wallet.context_processors.wallet_balance',
+                'core.context_processors.operations',
             ],
         },
     },
@@ -142,7 +144,8 @@ LOGOUT_REDIRECT_URL = 'core:home'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+# Event times are entered and shown in campus time; the database still stores UTC.
+TIME_ZONE = 'Africa/Tunis'
 USE_I18N = True
 USE_TZ = True
 

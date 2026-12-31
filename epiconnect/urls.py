@@ -9,6 +9,7 @@ urlpatterns = [
     path('favicon.ico', favicon),
     path(settings.ADMIN_URL, admin.site.urls),
     path('', include('core.urls')),
+    path('', include('campus.urls')),
     path('users/', include('users.urls')),
     path('lostfound/', include('lostfound.urls')),
     path('marketplace/', include('marketplace.urls')),

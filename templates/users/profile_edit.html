@@ -1,82 +1,20 @@
 {% extends "base.html" %}
-
-{% block title %}Edit Profile — EPIConnect{% endblock %}
-
+{% load ui %}
+{% block title %}Settings | EPIConnect{% endblock %}
+{% block page_class %}page page-narrow{% endblock %}
 {% block content %}
-<div class="max-w-lg mx-auto animate-fade-in">
-    <div class="card p-8">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Edit Profile</h2>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <h3 class="text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider mb-3">Account Info</h3>
-            {% for field in user_form %}
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
-                {% endif %}
-            </div>
-            {% endfor %}
-
-            <h3 class="text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider mb-3 mt-8">Student Profile</h3>
-
-            <!-- Student ID -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">{{ profile_form.student_id.label }}</label>
-                {{ profile_form.student_id }}
-                {% if profile_form.student_id.errors %}
-                <p class="text-red-500 text-xs mt-1">{{ profile_form.student_id.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <!-- Profile Picture -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">Profile Picture</label>
-                {% if profile_form.instance.profile_picture %}
-                <div class="flex items-center space-x-4 mb-3">
-                    <img src="{{ profile_form.instance.profile_picture.url }}" alt="Profile picture"
-                         class="w-16 h-16 rounded-xl object-cover border border-stone-200 dark:border-slate-700">
-                    <div>
-                        <p class="text-sm text-gray-600 dark:text-slate-400">Current picture</p>
-                        <button type="button" data-action="submit-with-confirm" data-form="remove-picture-form" data-confirm="Are you sure you want to remove your profile picture?"
-                                class="mt-1 text-sm text-red-500 hover:text-red-600 font-medium flex items-center transition-colors">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                            </svg>
-                            Remove picture
-                        </button>
-                    </div>
-                </div>
-                {% endif %}
-                <label class="block text-xs text-gray-500 dark:text-slate-500 mb-1">{% if profile_form.instance.profile_picture %}Change picture{% else %}Upload a picture{% endif %}</label>
-                {{ profile_form.profile_picture }}
-                {% if profile_form.profile_picture.errors %}
-                <p class="text-red-500 text-xs mt-1">{{ profile_form.profile_picture.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <!-- Bio -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">{{ profile_form.bio.label }}</label>
-                {{ profile_form.bio }}
-                {% if profile_form.bio.errors %}
-                <p class="text-red-500 text-xs mt-1">{{ profile_form.bio.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <div class="flex gap-3 mt-8">
-                <button type="submit" class="flex-1 btn-primary py-2.5 px-4">Save Changes</button>
-                <a href="{% url 'users:dashboard' %}" class="flex-1 text-center btn-secondary py-2.5 px-4">Cancel</a>
-            </div>
-        </form>
-
-        <!-- Hidden form for removing picture -->
-        <form id="remove-picture-form" method="post" action="{% url 'users:remove_picture' %}" class="hidden">
-            {% csrf_token %}
-        </form>
-    </div>
-</div>
+{% include "partials/settings_tabs.html" with current="profile" %}
+{% if profile_form.instance.profile_picture %}
+<form method="post" action="{% url 'users:remove_picture' %}" class="flex items-center gap-4 mb-6" data-danger data-confirm="Remove your picture?" data-confirm-text="Your initials will be shown instead." data-confirm-label="Remove picture">{% csrf_token %}{% avatar user "lg" %}<button class="btn" type="submit">Remove picture</button></form>
+{% endif %}
+<form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    <div class="form-two">{% field user_form.first_name %}{% field user_form.last_name %}</div>
+    {% field user_form.email label="Email" hint="Only administrators can see it." %}
+    {% if profile_form.instance.is_verified %}{% field profile_form.student_id label="Student ID" %}{% else %}{% field profile_form.student_id label="Student ID" hint="An administrator checks it before you can post." %}{% endif %}
+    {% field profile_form.programme label="Programme" hint="Shown on your profile with your school." optional=True %}
+    {% field profile_form.bio label="About you" hint="Shown on your public profile, up to 500 characters." optional=True %}
+    {% if profile_form.instance.profile_picture %}{% include "partials/image_field.html" with image_field=profile_form.profile_picture label="Replace picture" %}{% else %}{% include "partials/image_field.html" with image_field=profile_form.profile_picture label="Picture" %}{% endif %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button></div>
+</form>
 {% endblock %}
-
-

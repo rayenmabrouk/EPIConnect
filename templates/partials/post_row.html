@@ -1,0 +1,7 @@
+{% load ui %}<li class="row items-start">
+    <div class="row-main">
+        <a class="row-link post-excerpt" href="{% url 'social:detail' post.pk %}">{{ post.content|truncatechars:140 }}</a>
+        <p class="row-sub">{% if post.is_anonymous %}Anonymous{% else %}{{ post.author|display_name }}{% endif %}, {% ago post.created_at %}</p>
+    </div>
+    <span class="row-end num">{% if post.comments_count %}{{ post.comments_count }} repl{{ post.comments_count|pluralize:"y,ies" }}{% else %}No replies{% endif %}</span>
+</li>

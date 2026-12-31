@@ -1,47 +1,30 @@
 from django import forms
+
+from core.forms import StyledFormMixin
+
 from .models import Item
 
-TAILWIND_INPUT = (
-    'w-full px-4 py-2 border border-stone-300 rounded-lg '
-    'focus:ring-2 focus:ring-primary-500 focus:border-primary-500 '
-    'dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 '
-    'dark:placeholder-slate-500 bg-stone-50 text-gray-900'
-)
 
-
-class ItemForm(forms.ModelForm):
+class ItemForm(StyledFormMixin, forms.ModelForm):
     item_type = forms.ChoiceField(
         choices=[('lost', 'I lost something'), ('found', 'I found something')],
-        widget=forms.RadioSelect(attrs={'class': 'mr-2'}),
+        widget=forms.RadioSelect,
         initial='lost',
     )
 
     class Meta:
         model = Item
         fields = ['title', 'description', 'image', 'location', 'date']
+        labels = {'title': 'What is it?', 'image': 'Photo'}
         widgets = {
-            'date': forms.DateInput(attrs={'type': 'date', 'class': TAILWIND_INPUT}),
-            'description': forms.Textarea(attrs={'rows': 4, 'class': TAILWIND_INPUT}),
+            'title': forms.TextInput(attrs={'placeholder': 'e.g. Black Casio calculator'}),
+            'location': forms.TextInput(attrs={'placeholder': 'e.g. Block B, room 12'}),
+            'date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+            'description': forms.Textarea(attrs={'rows': 5, 'placeholder': 'Colour, brand, marks, contents'}),
+            'image': forms.FileInput(attrs={'accept': 'image/*'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for name, field in self.fields.items():
-            if name not in ('item_type',):
-                if 'class' not in field.widget.attrs:
-                    field.widget.attrs['class'] = TAILWIND_INPUT
 
-
-class ItemFilterForm(forms.Form):
-    q = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': TAILWIND_INPUT,
-            'placeholder': 'Search by title or description...',
-        }),
-    )
-    status = forms.ChoiceField(
-        required=False,
-        choices=[('', 'All statuses')] + Item.STATUS_CHOICES,
-        widget=forms.Select(attrs={'class': TAILWIND_INPUT}),
-    )
+class ItemFilterForm(StyledFormMixin, forms.Form):
+    q = forms.CharField(required=False, widget=forms.SearchInput(attrs={'placeholder': 'Search items'}))
+    status = forms.ChoiceField(required=False, choices=[('', 'All statuses')] + Item.STATUS_CHOICES)

@@ -19,8 +19,15 @@ class AuditLog(models.Model):
         ('post_create', 'Post Created'),
         ('post_delete', 'Post Deleted'),
         ('message_send', 'Message Sent'),
+        ('event_create', 'Event Published'),
+        ('event_update', 'Event Updated'),
+        ('event_delete', 'Event Cancelled'),
+        ('club_create', 'Club Created'),
+        ('club_update', 'Club Updated'),
         ('account_locked', 'Account Locked'),
         ('password_change', 'Password Changed'),
+        ('student_verify', 'Student Verified'),
+        ('student_unverify', 'Verification Withdrawn'),
     ]
 
     user = models.ForeignKey(
