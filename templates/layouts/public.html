@@ -10,7 +10,6 @@
             <a href="{% url 'social:feed' %}">Help Wall</a>
             <a href="{% url 'campus:events' %}">Events</a>
             <a href="{% url 'campus:clubs' %}">Clubs</a>
-            <a href="{% url 'core:engineering' %}" aria-current="{% nav_current 'core:engineering' %}">Engineering</a>
         </nav>
         <div class="ml-auto flex items-center gap-1.5">
             {% include "partials/theme_button.html" %}
@@ -26,8 +25,6 @@
     <footer class="public-foot"><div class="wrap">
         <span class="mr-auto">EPIConnect, for the students of EPI Sousse</span>
         <a href="{% url 'campus:school' %}">School services</a>
-        <a href="{% url 'core:engineering' %}">How it is built</a>
-        <a href="https://github.com/rayenmabrouk/EPIConnect" rel="noopener">Source code</a>
     </div></footer>
 </div>
 {% endblock %}
