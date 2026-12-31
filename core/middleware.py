@@ -5,9 +5,12 @@ Both classes sit at the very top of MIDDLEWARE so that everything below them
 non-spoofable client address and so that load-balancer health checks never
 reach host validation.
 """
+from ipaddress import ip_address
+
 from django.conf import settings
 from django.db import connection
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
+from django.utils.crypto import constant_time_compare
 
 
 class HealthCheckMiddleware:
@@ -49,6 +52,11 @@ class TrustedProxyMiddleware:
     which is what makes the value non-spoofable.
 
     With TRUSTED_PROXY_COUNT = 0 (local development) the header is ignored.
+
+    When PUBLIC_HOST is set, visitors come through the HTTPS edge proxy (edge/),
+    which proves itself with EDGE_SECRET and passes the client address on.
+    Requests sent straight to the load balancer are redirected to the public
+    address, so X-Edge-Client-IP cannot be forged by going around the proxy.
     """
 
     def __init__(self, get_response):
@@ -56,6 +64,17 @@ class TrustedProxyMiddleware:
         self.count = int(getattr(settings, 'TRUSTED_PROXY_COUNT', 0))
 
     def __call__(self, request):
+        if settings.PUBLIC_HOST:
+            secret = request.META.pop('HTTP_X_EDGE_SECRET', '')
+            if not (settings.EDGE_SECRET and constant_time_compare(secret, settings.EDGE_SECRET)):
+                return HttpResponseRedirect(f'https://{settings.PUBLIC_HOST}{request.get_full_path()}')
+            try:
+                request.META['REMOTE_ADDR'] = str(ip_address(request.META.get('HTTP_X_EDGE_CLIENT_IP', '')))
+            except ValueError:
+                return HttpResponseBadRequest('Missing client address')
+            request.META['HTTP_HOST'] = settings.PUBLIC_HOST
+            request.META['HTTP_X_FORWARDED_PROTO'] = 'https'  # the ALB only sees the proxy's HTTP request
+            return self.get_response(request)
         if self.count > 0:
             forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
             hops = [h.strip() for h in forwarded.split(',') if h.strip()]

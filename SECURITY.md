@@ -17,5 +17,5 @@ The full description, with the reason for each control, is in [docs/ARCHITECTURE
 ## Known limitations (AWS Academy environment)
 
 - IAM roles and OIDC cannot be created in the lab: the tasks use `LabRole` and CI uses short-lived lab session credentials. Least-privilege roles are defined in `infra/iam.tf` for a normal account.
-- No HTTPS in the lab deployment: there is no domain for an ACM certificate and the lab denies CloudFront, so the demo is served over HTTP on the ALB with the HTTPS-only Django settings switched off by environment variables. Uploads are still HTTPS (pre-signed S3 URLs).
+- The hop from the Cloudflare proxy to the load balancer is HTTP: visitors get HTTPS on the public address, but the lab has no domain for an ACM certificate on the load balancer. Uploads use HTTPS end to end (pre-signed S3 URLs).
 - No WAF, single task, single-AZ database (cost / lab limits).

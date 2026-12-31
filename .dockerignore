@@ -16,6 +16,7 @@ staticfiles/
 static/css/app.css
 frontend/node_modules
 infra/
+edge/
 docs/
 Diagram/
 *.md

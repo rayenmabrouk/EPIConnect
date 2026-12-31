@@ -77,6 +77,12 @@ resource "random_password" "admin" {
   special = false
 }
 
+# Shared by the application and the edge proxy
+resource "random_password" "edge" {
+  length  = 48
+  special = false
+}
+
 resource "aws_secretsmanager_secret" "app" {
   #checkov:skip=CKV_AWS_149:AWS-managed key; CMK costs $1/month
   #checkov:skip=CKV2_AWS_57:Rotation needs a Lambda and a restart of running tasks; documented as a production step
@@ -91,6 +97,7 @@ resource "aws_secretsmanager_secret_version" "app" {
     SECRET_KEY     = random_password.django_secret_key.result
     DB_PASSWORD    = random_password.db.result
     ADMIN_PASSWORD = random_password.admin.result
+    EDGE_SECRET    = random_password.edge.result
   })
 }
 
