@@ -2,8 +2,12 @@
 # ECS on Fargate: one service, one container, no servers to patch
 # ---------------------------------------------------------------------------
 locals {
-  app_host = aws_lb.main.dns_name
-  app_url  = "http://${local.app_host}"
+  origin_url = "http://${aws_lb.main.dns_name}"
+  # With a public host, visitors use the HTTPS edge proxy (edge/) and the
+  # HTTPS-only settings are on; without one the ALB is the public address.
+  https    = var.public_host != ""
+  app_host = local.https ? var.public_host : aws_lb.main.dns_name
+  app_url  = local.https ? "https://${var.public_host}" : local.origin_url
   image    = "${aws_ecr_repository.app.repository_url}:${var.image_tag}"
 }
 
@@ -58,11 +62,10 @@ resource "aws_ecs_task_definition" "app" {
       { name = "CSRF_TRUSTED_ORIGINS", value = local.app_url },
       { name = "SECURE_PROXY_SSL_HEADER", value = "HTTP_X_FORWARDED_PROTO" },
       { name = "TRUSTED_PROXY_COUNT", value = "1" }, # the ALB appends the client IP
-      # Lab demo mode: no certificate is possible without a domain name, so the
-      # HTTPS-only settings are switched off explicitly (see docs/ARCHITECTURE.md)
-      { name = "SECURE_SSL_REDIRECT", value = "false" },
-      { name = "SECURE_COOKIES", value = "false" },
-      { name = "SECURE_HSTS_SECONDS", value = "0" },
+      { name = "PUBLIC_HOST", value = var.public_host },
+      { name = "SECURE_SSL_REDIRECT", value = tostring(local.https) },
+      { name = "SECURE_COOKIES", value = tostring(local.https) },
+      { name = "SECURE_HSTS_SECONDS", value = local.https ? "31536000" : "0" },
       { name = "DB_HOST", value = aws_db_instance.main.address },
       { name = "DB_NAME", value = aws_db_instance.main.db_name },
       { name = "DB_USER", value = aws_db_instance.main.username },
@@ -77,6 +80,7 @@ resource "aws_ecs_task_definition" "app" {
     secrets = [
       { name = "SECRET_KEY", valueFrom = "${aws_secretsmanager_secret.app.arn}:SECRET_KEY::" },
       { name = "DB_PASSWORD", valueFrom = "${aws_secretsmanager_secret.app.arn}:DB_PASSWORD::" },
+      { name = "EDGE_SECRET", valueFrom = "${aws_secretsmanager_secret.app.arn}:EDGE_SECRET::" },
     ]
 
     healthCheck = {
@@ -143,6 +147,7 @@ resource "aws_ssm_parameter" "deploy" {
   #checkov:skip=CKV2_AWS_34:Non-secret deployment metadata (names/IDs/URL); secrets live in Secrets Manager
   for_each = {
     app_url        = local.app_url
+    origin_url     = local.origin_url
     cluster        = aws_ecs_cluster.main.name
     service        = aws_ecs_service.app.name
     task_family    = aws_ecs_task_definition.app.family

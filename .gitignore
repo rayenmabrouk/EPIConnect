@@ -35,6 +35,7 @@ Thumbs.db
 # Build outputs
 static/css/app.css
 frontend/node_modules/
+edge/.wrangler/
 .coverage
 coverage.xml
 htmlcov/
