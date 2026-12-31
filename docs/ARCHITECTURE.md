@@ -17,7 +17,7 @@ EPIConnect is a community platform for university students. It is a server-rende
 | `notifications` | In-app notifications (messages, comments, likes, item status changes) |
 | `wallet` | Gamification: EPI-points for contributions, badges, a monthly leaderboard, perks redeemable with points |
 | `auditlog` | Security audit trail (logins, failures, lockouts, content changes) and two superuser pages: a security dashboard (sign-ins, lockouts, filterable log) and live system checks |
-| `core` | Landing page, student home, search, engineering page, template components, health checks, infrastructure middleware |
+| `core` | Landing page, student home, search, template components, health checks, infrastructure middleware |
 
 21 models in PostgreSQL. No separate front-end framework: Django templates, Tailwind CSS and a small amount of vanilla JavaScript.
 
@@ -214,7 +214,7 @@ Three workflows plus Dependabot:
 
 ```mermaid
 flowchart LR
-    push["push / PR"] --> test["test<br/>ruff, migrations check,<br/>check --deploy,<br/>91 tests on PostgreSQL,<br/>coverage"]
+    push["push / PR"] --> test["test<br/>ruff, migrations check,<br/>check --deploy,<br/>92 tests on PostgreSQL,<br/>coverage"]
     push --> sec["security<br/>gitleaks, Bandit, pip-audit,<br/>npm audit, hadolint,<br/>zizmor, Checkov"]
     push --> tf["terraform<br/>fmt, validate"]
     test & sec & tf --> image["image<br/>build, Trivy gate, SBOM,<br/>run like ECS + checks,<br/>OWASP ZAP baseline"]

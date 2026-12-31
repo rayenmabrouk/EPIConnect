@@ -168,41 +168,6 @@ button.like:hover { background: var(--hover); color: var(--ink); }
 .steps h3::before { content: counter(step) '. '; }
 .steps p { color: var(--ink-2); margin-top: 3px; }
 @media (max-width: 780px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
-.eng-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 32px; border-radius: var(--radius-l); background: var(--canvas); }
-
-/* Engineering */
-.eng > section { margin-bottom: 64px; }
-.eng > section > h2 { font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.018em; margin-bottom: 10px; }
-.eng-head { padding: 48px 0 36px; }
-.eng-head h1 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.03em; max-width: 20ch; }
-.eng-head > p { margin: 16px 0 22px; font-size: 1.0625rem; line-height: 1.6875rem; color: var(--ink-2); max-width: 64ch; }
-.eng-lead { color: var(--ink-2); margin-bottom: 18px; max-width: 64ch; }
-.arch-scroll { overflow-x: auto; margin: 6px 0 26px; }
-.arch { display: block; width: 100%; min-width: 820px; height: auto; font-size: 14px; }
-.arch text { fill: var(--ink); }
-.arch .zone { fill: var(--canvas); }
-.arch .subnet { fill: var(--surface); stroke: var(--line); }
-.arch .private { fill: var(--sunken); stroke: var(--line-strong); stroke-dasharray: 4 4; }
-.arch .zone-t { fill: var(--ink-3); font-size: 13px; }
-.arch .node rect { fill: var(--surface); stroke: var(--line-strong); }
-.arch .node text { text-anchor: middle; font-weight: 600; }
-.arch .node .sub { font-weight: 400; font-size: 13px; fill: var(--ink-3); }
-.arch .main rect { fill: var(--brand-fill); stroke: var(--brand); }
-.arch .main text, .arch .main .sub { fill: var(--on-brand); }
-.arch .wire path { fill: none; stroke: var(--ink-3); stroke-width: 1.25; marker-end: url(#arr); }
-.arch .wire .plain { marker-end: none; }
-.arch .wire .dash { stroke-dasharray: 5 4; }
-.arch .wire-t text { font-size: 12.5px; fill: var(--ink-2); }
-.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 36px; }
-.controls dt { font-weight: 600; }
-.controls dd { color: var(--ink-2); margin-top: 2px; }
-.pipeline { counter-reset: stage; }
-.pipeline li { position: relative; counter-increment: stage; display: grid; grid-template-columns: 210px minmax(0, 1fr) minmax(0, 0.8fr); gap: 4px 28px; padding: 0 0 26px 44px; }
-.pipeline li::before { content: counter(stage); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-fill); color: var(--on-brand); font-weight: 600; font-size: 0.8125rem; }
-.pipeline li:not(:last-child)::after { content: ''; position: absolute; left: 12px; top: 28px; bottom: 6px; width: 2px; background: var(--line); }
-.pipeline p { color: var(--ink-2); }
-.pipeline .pipeline-tools { color: var(--ink-3); }
-@media (max-width: 860px) { .controls { grid-template-columns: minmax(0, 1fr); } .pipeline li { grid-template-columns: minmax(0, 1fr); } }
 
 /* Events and clubs */
 .leaf { flex: none; display: flex; flex-direction: column; width: 46px; border-radius: var(--radius); overflow: hidden; text-align: center; box-shadow: inset 0 0 0 1px var(--line-strong); }
