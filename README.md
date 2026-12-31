@@ -24,7 +24,7 @@ flowchart LR
     gh["GitHub Actions<br/>tests, security gates"] -->|image| ecr[("ECR")] -.-> ecs
 ```
 
-Why these services, the request path, and the trade-offs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The lab deployment is served over HTTP because AWS Academy blocks CloudFront and the project has no domain for a certificate; see [HTTPS](docs/ARCHITECTURE.md#https-why-the-lab-deployment-is-http).
+Why these services, the request path, and the trade-offs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Visitors use HTTPS on a free Cloudflare Pages address that forwards to the load balancer; see [HTTPS](docs/ARCHITECTURE.md#https-the-public-address).
 
 ## What this project demonstrates
 

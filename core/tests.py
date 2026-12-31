@@ -49,6 +49,53 @@ class TrustedProxyTests(TestCase):
         self.assertEqual(ip, '198.51.100.1')
 
 
+@override_settings(PUBLIC_HOST='public.example', EDGE_SECRET='edge-test-value', ALLOWED_HOSTS=['public.example'],
+                   TRUSTED_PROXY_COUNT=1, SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'),
+                   SECURE_SSL_REDIRECT=True, SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True,
+                   CSRF_TRUSTED_ORIGINS=['https://public.example'])
+class EdgeProxyTests(TestCase):
+    """Requests as they arrive from the edge proxy through the load balancer."""
+    edge = {'HTTP_HOST': 'alb.example', 'HTTP_X_EDGE_SECRET': 'edge-test-value',
+            'HTTP_X_EDGE_CLIENT_IP': '203.0.113.9', 'HTTP_X_FORWARDED_FOR': '172.64.0.1',
+            'HTTP_X_FORWARDED_PROTO': 'http'}
+
+    def test_edge_request_is_https_on_the_public_host(self):
+        response = self.client.get(reverse('users:login'), **self.edge)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.wsgi_request.is_secure())
+        self.assertEqual(response.wsgi_request.get_host(), 'public.example')
+        self.assertTrue(response.cookies['csrftoken']['secure'])
+
+    def test_client_address_comes_from_the_edge(self):
+        from auditlog.models import AuditLog
+        self.client.post(reverse('users:login'), {'username': 'nobody', 'password': 'x'}, **self.edge)
+        self.assertEqual(AuditLog.objects.get(action='login_failed').ip_address, '203.0.113.9')
+
+    def test_direct_requests_are_sent_to_the_public_address(self):
+        for secret in ('', 'wrong'):
+            with self.subTest(secret=secret):
+                response = self.client.get('/events/?show=past', **{**self.edge, 'HTTP_X_EDGE_SECRET': secret})
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response['Location'], 'https://public.example/events/?show=past')
+
+    @override_settings(EDGE_SECRET='')
+    def test_missing_secret_setting_trusts_nobody(self):
+        self.assertEqual(self.client.get('/', **{**self.edge, 'HTTP_X_EDGE_SECRET': ''}).status_code, 302)
+
+    def test_invalid_client_address_is_rejected(self):
+        self.assertEqual(self.client.get('/', **{**self.edge, 'HTTP_X_EDGE_CLIENT_IP': 'x'}).status_code, 400)
+
+    def test_csrf_accepts_the_public_origin_only(self):
+        from django.test import Client
+        client = Client(enforce_csrf_checks=True)
+        client.get(reverse('users:login'), **self.edge)
+        data = {'username': 'a', 'password': 'b', 'csrfmiddlewaretoken': client.cookies['csrftoken'].value}
+        for origin, status in (('https://public.example', 200), ('https://evil.example', 403)):
+            with self.subTest(origin=origin):
+                response = client.post(reverse('users:login'), data, HTTP_ORIGIN=origin, **self.edge)
+                self.assertEqual(response.status_code, status)
+
+
 class SecurityHeaderTests(TestCase):
     def test_csp_with_nonce_and_no_third_party_script(self):
         response = self.client.get('/')
