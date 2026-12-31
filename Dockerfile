@@ -5,7 +5,7 @@
 #   stage 2 "builder" : install hash-pinned Python dependencies into a virtualenv
 #   stage 3 "runtime" : slim Python + venv + code, non-root, read-only friendly
 #
-# Base images are pinned by tag (literal FROM lines so Dependabot can bump them).
+# Base images are pinned by tag and upgraded deliberately.
 
 # ---------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS assets

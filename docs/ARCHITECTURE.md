@@ -210,7 +210,7 @@ The decision followed from what the application needs once it is containerised: 
 
 ## 7. CI/CD
 
-Three workflows plus Dependabot:
+Three workflows:
 
 ```mermaid
 flowchart LR
@@ -228,7 +228,6 @@ flowchart LR
 - **`.github/workflows/codeql.yml`** - CodeQL semantic analysis for Python, JavaScript and the workflows themselves; results in the GitHub Security tab; weekly re-scan.
 - **`.github/workflows/infra.yml` (Infrastructure)** - Terraform plan on pull requests touching `infra/`; manual `plan`, `apply` (applies exactly the saved plan) or `destroy`. Kept separate from app delivery on purpose: infrastructure changes are rare and reviewed, app deploys are routine.
 - **`.github/workflows/ops.yml`** - one-off management commands in a Fargate task (`bootstrap_admin`, `seed_perks`, `migrate`).
-- **Dependabot** - weekly updates for pip, npm, Docker base images, GitHub Actions and Terraform providers; every update PR goes through the same gates.
 
 ### How a deployment works (`scripts/ecs-deploy.sh`)
 

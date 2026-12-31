@@ -7,7 +7,7 @@
 #                  (automatic rollback if the smoke test fails)
 #
 # Third-party actions are pinned to full commit SHAs (tag in the comment) so a
-# moved or compromised tag cannot change what runs here. Dependabot bumps them.
+# moved or compromised tag cannot change what runs here.
 
 name: CI/CD
 
